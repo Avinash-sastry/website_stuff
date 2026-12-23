@@ -14,6 +14,11 @@
   const LOOP = 96; // drawings in one loop (8 seconds)
   const WOBBLE = 1.3; // how unsteady the hand is, in pixels
   const INK = '#f6f1e7';
+  const PENCIL = '#4a4560'; // for lines on top of light colours
+  const SKIN = '#e9b993';
+  const SKIN_FAR = '#d49f79';
+  const SHIRT = '#d5dcec';
+  const SHIRT_FAR = '#aeb8d0';
 
   const svg = figure.querySelector('svg');
   const button = figure.querySelector('button');
@@ -147,7 +152,7 @@
     draw([[112, 460], [134, 446], [160, 442], [186, 446], [208, 460]], { width: 4 });
 
     /* Far leg */
-    draw(limb([150, 382], [262, 384], [252, 446], 18, 17, 12), { fill: '#27335e' });
+    draw(limb([150, 382], [262, 384], [252, 446], 18, 17, 12), { fill: '#20232f' });
     draw([[240, 444], [266, 442], [290, 454], [288, 462], [242, 462]], { fill: '#d8d2c4' });
 
     /* Desk */
@@ -188,15 +193,31 @@
     draw([[536, 300 - puff], [539, 307 - puff]], { width: 1.8, wobble: 0.5 });
     draw([[542, 303 - puff], [545, 310 - puff]], { width: 1.8, wobble: 0.5 });
 
+    /* Cassette player, and the earphone cord running to it */
+    draw([[258, 324], [286, 327], [326, 311], [352, 312], [369, 322]], { width: 1.8, wobble: 0.6 });
+    draw(edges([[367, 295], [392, 294], [392, 328], [368, 328]]), { fill: '#3f6f9f', width: 2.5, wobble: 0.7 });
+    draw(edges([[371, 299], [388, 299], [388, 311], [371, 311]]), { fill: '#10231c', width: 0, wobble: 0.3 });
+    const digit = {
+      2: [[0, 0], [5, 0], [5, 4], [0, 4], [0, 8], [5, 8]],
+      5: [[5, 0], [0, 0], [0, 4], [5, 4], [5, 8], [0, 8]],
+      6: [[5, 0], [0, 0], [0, 8], [5, 8], [5, 4], [0, 4]]
+    };
+    [2, t < 0.5 ? 5 : 6].forEach((n, i) => {
+      const pts = digit[n].map(([x, y]) => [372.5 + i * 8.5 + x, 301 + y]);
+      draw(pts.flatMap((p) => [p, p]), { width: 1.4, colour: '#b3e05c', wobble: 0.15 });
+    });
+    draw(blob(375, 319, 2.6, 2.6, 6), { width: 1.4, wobble: 0.3 });
+    draw(blob(385, 319, 2.6, 2.6, 6), { width: 1.4, wobble: 0.3 });
+
     /* Notebook */
-    draw([[284, 328], [296, 316], [318, 315], [336, 323], [352, 315], [374, 316], [386, 328]], { fill: '#f4efe2', closed: true, width: 2.5 });
+    draw([[280, 328], [290, 316], [308, 315], [322, 323], [336, 315], [352, 316], [362, 328]], { fill: '#f4efe2', closed: true, width: 2.5 });
 
     /* The hand writes across the page, then comes back. Twice per loop. */
     const u = (t * 2) % 1;
     const back = Math.min(1, Math.max(0, (u - 0.8) / 0.2));
     const across = u < 0.8 ? u / 0.8 : 1 - back * back * (3 - 2 * back);
     const lifted = u < 0.8 ? 0 : Math.sin(Math.PI * back) * 7;
-    const wrist = [298 + across * 24, 313 + wave(24) * 1.4 * (u < 0.8 ? 1 : 0) - lifted];
+    const wrist = [294 + across * 22, 313 + wave(24) * 1.4 * (u < 0.8 ? 1 : 0) - lifted];
 
     // Moves with the head, which rocks gently on the neck
     const head = (pts) => pts.map(([x, y]) => {
@@ -206,57 +227,68 @@
     });
 
     /* Far arm, propping up the chin */
-    draw(limb([206, 262 + breath], [286, 322], [262, 238], 15, 15, 11), { fill: '#5a3fa0' });
-    draw(head([[250, 240], [246, 224], [250, 212], [264, 208], [274, 216], [274, 230], [266, 242]]), { fill: '#b97f58' });
+    const farShoulder = [206, 264 + breath];
+    draw(limb(farShoulder, [284, 322], [262, 238], 12, 12, 9), { fill: SKIN_FAR });
+    draw(head([[250, 240], [246, 224], [250, 212], [264, 208], [274, 216], [274, 230], [266, 242]]), { fill: SKIN_FAR });
+    draw(limb(farShoulder, [226, 280 + breath], [246, 294], 16, 17, 18), { fill: SHIRT_FAR });
 
-    /* Body */
-    draw([[178, 222], [150, 236 - breath], [126, 268 - breath], [112, 312], [110, 356], [118, 396], [160, 402], [206, 396], [216, 356], [222, 312], [226, 272 + breath], [216, 238]], { fill: '#7354bd', again: true });
-    draw([[128, 372], [160, 378], [204, 374]], { width: 1.8 });
+    /* Trousers and shirt */
+    draw([[116, 374], [160, 380], [212, 374], [216, 398], [160, 404], [116, 400]], { fill: '#2d3140' });
+    draw([[178, 224], [152, 236 - breath], [130, 266 - breath], [116, 310], [112, 350], [116, 380], [160, 386], [208, 380], [217, 350], [222, 312], [226, 272 + breath], [216, 238]], { fill: SHIRT, again: true });
+    draw([[214, 256], [216, 300 + breath], [210, 344], [206, 378]], { width: 1.6, colour: PENCIL });
+    draw([[126, 352], [138, 360], [156, 362]], { width: 1.6, colour: PENCIL });
+    draw([[132, 372], [150, 366], [164, 368]], { width: 1.6, colour: PENCIL });
 
     /* Near leg, tapping its foot to the music */
     const tap = Math.max(0, wave(8)) * 7;
-    draw(limb([146, 386], [284, 384], [280, 446], 21, 19, 13), { fill: '#33437a', again: true });
+    draw(limb([146, 386], [284, 384], [280, 446], 21, 19, 13), { fill: '#2d3140', again: true });
     draw([[266, 442], [292, 442], [318, 452 - tap], [320, 461 - tap], [292, 462], [266, 462]], { fill: '#f4efe2' });
 
     /* Head, seen from the side */
-    draw(head([[182, 184], [178, 212], [172, 234], [196, 246], [220, 240], [222, 206]]), { fill: '#b97f58' });
-    draw([[168, 232], [184, 244], [204, 246], [222, 238]], { width: 5, colour: '#7354bd' });
-    draw([[168, 232], [184, 246], [204, 249], [224, 240]], { width: 2.5 });
-    draw(head([[246, 128], [252, 144], [251, 154], [260, 168], [266, 176], [256, 182], [258, 189], [254, 194], [256, 201], [248, 213], [230, 217], [208, 208], [192, 186], [190, 150], [214, 124]]), { fill: '#c98f66' });
-    draw(head(blob(243, 167, 3.2, 3.8, 6)), { fill: '#2a1c33', width: 0, wobble: 0.4 });
-    draw(head([[230, 163], [238, 160], [249, 163]]), { width: 3, wobble: 0.6 });
-    draw(head([[229, 150], [238, 146], [249, 150]]), { width: 2.5, wobble: 0.6 });
-    draw(head([[254, 194], [247, 195], [242, 192]]), { width: 2, wobble: 0.6 });
+    draw(head([[184, 184], [180, 212], [176, 234], [196, 246], [216, 240], [220, 206]]), { fill: SKIN_FAR });
+    draw([[178, 232], [192, 244], [206, 246], [218, 238]], { width: 6, colour: '#3f8fb8' });
+    draw([[170, 224], [178, 238], [194, 250], [188, 262], [166, 246], [160, 234]], { fill: SHIRT, colour: PENCIL, width: 2 });
+    draw([[204, 250], [204, 250], [219, 238], [226, 246], [218, 264], [218, 264]], { fill: SHIRT, colour: PENCIL, width: 2 });
+    draw(head([[246, 128], [252, 144], [252, 156], [258, 168], [263, 177], [255, 182], [257, 189], [253, 194], [254, 201], [245, 213], [228, 215], [208, 206], [192, 186], [190, 150], [214, 124]]), { fill: SKIN });
+    const eye = head([[243, 170]])[0];
+    draw(blob(eye[0], eye[1], 3.6, 6, 8), { fill: '#2f5f9e', width: 0, wobble: 0.3 });
+    draw(blob(eye[0] + 0.6, eye[1] - 1, 1.8, 3.2, 6), { fill: '#1b1c2e', width: 0, wobble: 0.2 });
+    draw(head([[231, 171], [238, 164], [249, 160]]), { width: 3, colour: PENCIL, wobble: 0.4 });
+    draw(head([[232, 161], [240, 155], [250, 149]]), { width: 2, colour: PENCIL, wobble: 0.4 });
+    draw(head([[253, 195], [247, 194], [242, 196]]), { width: 2, colour: PENCIL, wobble: 0.4 });
 
-    /* Hair, with loose ends that trail behind the head */
-    const sway = (n) => 4 * wave(2, -0.12 * n);
+    /* Short hair, with loose ends that trail behind the head */
+    const sway = (n) => 2.4 * wave(2, -0.12 * n);
+    const tip = (x, y) => [[x, y], [x, y]];
     draw(head([
-      [258 + sway(0) * 0.8, 146], [252, 130], [256 + sway(1) * 0.5, 112], [240, 100], [226, 88 + sway(1) * 0.6], [212, 96], [194, 90 + sway(2) * 0.6], [184, 104],
-      [162 + sway(2), 108], [166, 126], [150 + sway(3), 142], [160, 158], [152 + sway(4) * 1.4, 184], [168, 190], [172 + sway(5), 208], [186, 200],
-      [194, 180], [198, 160], [212, 146], [226, 136], [238, 142], [244, 134]
-    ]), { fill: '#33213f', again: true });
-    draw(head([[214, 104], [200, 118], [192, 138]]), { width: 1.6 });
-    draw(head([[232, 108], [224, 118], [214, 126]]), { width: 1.6 });
-    draw(head([[178, 126], [172, 146], [172, 166]]), { width: 1.6 });
+      ...tip(260 + sway(0), 151), [258, 130], [248, 110], [231, 96], [209, 90], [187, 95], [169, 110], [159, 133], [157, 158], [161, 180],
+      ...tip(164 + sway(3), 204), [175, 194], ...tip(181 + sway(4), 208), [189, 190], [190, 172], [196, 158], [208, 154],
+      ...tip(214 + sway(2) * 0.5, 186), [222, 166], [225, 146], ...tip(233 + sway(1) * 0.6, 160), [238, 138], ...tip(247 + sway(0) * 0.8, 157), [250, 138]
+    ]), { fill: '#4b2f2a', again: true });
+    draw(head([[214, 102], [226, 116], [231, 134]]), { width: 1.4, opacity: 0.7 });
+    draw(head([[204, 104], [210, 122], [212, 140]]), { width: 1.4, opacity: 0.7 });
+    draw(head([[180, 116], [172, 140], [172, 168]]), { width: 1.4, opacity: 0.7 });
 
-    /* Headphones */
-    draw(head([[200, 166], [190, 136], [192, 108], [208, 88]]), { width: 9 });
-    draw(head([[200, 166], [190, 136], [192, 108], [208, 88]]), { width: 5, colour: '#f08a2c' });
-    draw(head(blob(202, 170, 15, 19)), { fill: '#f08a2c', again: true });
-    draw(head(blob(203, 171, 6, 9, 6)), { width: 1.8, wobble: 0.7 });
-
-    /* Hood string */
-    draw([[212, 248], [216 + wave(2) * 2, 264], [214 + wave(2, -0.15) * 5, 282]], { width: 2.2 });
+    /* Ear and earphone */
+    draw(head(blob(201, 173, 8, 11)), { fill: SKIN, colour: PENCIL, width: 2, wobble: 0.6 });
+    const bud = head([[204, 176]])[0];
+    draw([bud, [bud[0] + 4, 206], [214 + wave(2) * 2, 238], [220 + wave(2, -0.15) * 2, 276], [236, 306], [258, 324]], { width: 1.8, colour: PENCIL, wobble: 0.6 });
+    draw(blob(bud[0], bud[1], 4.6, 4.6, 6), { fill: '#f4efe2', colour: PENCIL, width: 1.6, wobble: 0.4 });
 
     /* Near arm and pencil */
     const shoulder = [168, 262 + breath];
     const bend = elbow(shoulder, wrist, 90, 86);
     draw([[wrist[0] - 2, wrist[1] - 34], [wrist[0] + 8, wrist[1] - 12], [wrist[0] + 17, wrist[1] + 10]], { width: 6, wobble: 0.6 });
     draw([[wrist[0] - 2, wrist[1] - 34], [wrist[0] + 8, wrist[1] - 12], [wrist[0] + 15, wrist[1] + 6]], { width: 3, colour: '#ffb45e', wobble: 0.6 });
-    draw([[-8, -9], [6, -11], [17, -5], [18, 4], [10, 10], [-6, 9]].map(([x, y]) => [wrist[0] + x, wrist[1] + y]), { fill: '#c98f66' });
-    draw(limb(shoulder, bend, [wrist[0] - 5, wrist[1]], 20, 18, 11), { fill: '#8f70d6', again: true });
+    draw([[-8, -9], [6, -11], [17, -5], [18, 4], [10, 10], [-6, 9]].map(([x, y]) => [wrist[0] + x, wrist[1] + y]), { fill: SKIN });
+    const along = (k) => [shoulder[0] + (bend[0] - shoulder[0]) * k, shoulder[1] + (bend[1] - shoulder[1]) * k];
+    draw(limb(along(0.45), bend, [wrist[0] - 5, wrist[1]], 14, 13, 9), { fill: SKIN });
+    // Short sleeve: no line across the shoulder, so it belongs to the shirt
+    const sleeve = limb(shoulder, along(0.35), along(0.68), 15, 19, 21);
+    draw(sleeve, { fill: SHIRT, width: 0 });
+    draw([sleeve[1], sleeve[2], sleeve[3], sleeve[4], sleeve[4], sleeve[5], sleeve[5], sleeve[6], sleeve[7], sleeve[8]], { colour: PENCIL, width: 2.4 });
 
-    /* Music drifting out of the headphones */
+    /* Music drifting out of the earphones */
     const stream = (k, lane) => [176 - 138 * k, 128 - 74 * k + lane + 15 * k * Math.sin(k * 5 - 4 * Math.PI * t)];
     [-7, 0, 7].forEach((lane) => {
       draw(Array.from({ length: 9 }, (_, i) => stream(0.08 + (i / 8) * 0.92, lane * (0.4 + i / 8))), { width: 1.4, opacity: 0.6, wobble: 0.7 });
