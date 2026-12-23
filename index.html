@@ -55,47 +55,10 @@
           </div>
         </div>
 
-        <figure class="arbiter">
-          <svg viewBox="0 0 560 420" role="img" aria-label="Simulation of four masters, CPU, GPU, DMA and audio, competing for one shared bus. Each block shows how many cycles that master has been waiting.">
-            <g data-master="cpu">
-              <polygon class="block" points="2,2 274,2 274,112 178,204 2,204"/>
-              <text class="start" x="22" y="36">CPU</text>
-              <text class="count" x="22" y="124">0</text>
-              <text class="note" x="22" y="184">idle</text>
-            </g>
-            <g data-master="gpu">
-              <polygon class="block" points="558,2 286,2 286,112 382,204 558,204"/>
-              <text class="end" x="538" y="36">GPU</text>
-              <text class="count end" x="538" y="124">0</text>
-              <text class="note end" x="538" y="184">idle</text>
-            </g>
-            <g data-master="dma">
-              <polygon class="block" points="2,216 178,216 274,308 274,418 2,418"/>
-              <text class="start" x="22" y="250">DMA</text>
-              <text class="count" x="22" y="338">0</text>
-              <text class="note" x="22" y="398">idle</text>
-            </g>
-            <g data-master="audio">
-              <polygon class="block" points="558,216 382,216 286,308 286,418 558,418"/>
-              <text class="end" x="538" y="250">Audio</text>
-              <text class="count end" x="538" y="338">0</text>
-              <text class="note end" x="538" y="398">idle</text>
-            </g>
-            <g>
-              <polygon class="block" points="280,126 368,210 280,294 192,210"/>
-              <text class="mid" x="280" y="206">Cycle</text>
-              <text class="mid" x="280" y="233" data-cycle>0</text>
-            </g>
-          </svg>
-          <div class="arbiter-controls" role="group" aria-label="Arbitration policy">
-            <button type="button" data-policy="fixed" aria-pressed="true">Fixed priority</button>
-            <button type="button" data-policy="adaptive" aria-pressed="false">Adaptive</button>
-            <button type="button" class="pause">Pause</button>
-          </div>
-          <figcaption>
-            <p data-caption>Fixed priority: the CPU always goes first, so DMA and audio can wait forever.</p>
-            <p>A simplified model of the problem behind <a href="https://www.researchgate.net/publication/416114220_Quad-Mode_Adaptive_Bus_Arbiter_with_Traffic-Aware_Starvation_Mitigation_for_VLSI_Systems">my bus arbiter paper</a>.</p>
-          </figcaption>
+        <figure class="doodle">
+          <!-- Drawn by doodle.js -->
+          <svg viewBox="14 14 568 460" role="img" aria-label="Hand-drawn animation of someone in headphones writing at a desk at night, with a lamp, a steaming mug and a sleeping cat. Curtains move in the breeze."></svg>
+          <button type="button" hidden>Pause animation</button>
         </figure>
       </div>
     </section>
@@ -121,11 +84,11 @@
             </article>
             <article class="entry">
               <h3>What shared defenses give away</h3>
-              <p>When organizations pool model updates to defend against a new attack, the updates reveal who was hit first. In a ten-site federation we identified that organization with 96.4% accuracy, and secure aggregation only brought it down to around 60%.</p>
+              <p>When organizations pool model updates to defend against a new attack, the updates reveal who was hit first. In a ten-site federation we identified that organization with 96.4% accuracy, and secure aggregation only brought it down to around 60%. The paper is under review.</p>
             </article>
             <article class="entry">
               <h3>Defenses that fit on a microcontroller</h3>
-              <p>Stateful defenses against adversarial inputs, running bare-metal on an ARM Cortex-M4 in about 14&nbsp;KB of SRAM and on a Raspberry Pi&nbsp;5 as a three-thread Rust pipeline. Both were tested on the real hardware against attackers who adapt.</p>
+              <p>Stateful defenses against adversarial inputs, running bare-metal on an ARM Cortex-M4 in about 14&nbsp;KB of SRAM and on a Raspberry Pi&nbsp;5 as a three-thread Rust pipeline. Both were tested on the real hardware against attackers who adapt. The paper is under review.</p>
             </article>
           </div>
           <p class="more"><a href="research.html">All papers and the security audit</a></p>
@@ -137,7 +100,7 @@
       <div class="wrap split">
         <h2>Running Milan’s ticketing</h2>
         <div>
-          <p>Outside research, I’m technical lead for the platform behind Milan, SRM’s cultural festival. It sold more than 5,400 paid passes and handled over 4,000 people at once without a failed payment.</p>
+          <p>Outside research, I’m a committee head at SRM’s Directorate of Student Affairs, where I built the ticketing platform for Milan, the university’s cultural festival. It sold more than 5,400 paid passes and handled over 4,000 people at once without a failed payment.</p>
           <p class="links"><a href="projects.html">How it was built, and other projects</a></p>
         </div>
       </div>
@@ -187,5 +150,6 @@
   </footer>
 
   <script src="main.js"></script>
+  <script src="doodle.js"></script>
 </body>
 </html>

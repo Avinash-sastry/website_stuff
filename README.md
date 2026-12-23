@@ -8,12 +8,13 @@ My portfolio: research, projects and background. Plain HTML, CSS and JavaScript 
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Home page, with the bus arbiter demo and contact form |
+| `index.html` | Home page, with the desk doodle and contact form |
 | `research.html` | Papers and the security audit |
 | `projects.html` | Milan ticketing platform, side project, coursework |
 | `background.html` | Education, experience, skills, certificates |
 | `thank-you.html` | Shown after the contact form is sent |
-| `style.css`, `main.js` | All styles and scripts |
+| `style.css`, `main.js` | Styles, theme button and contact form |
+| `doodle.js` | The hand-drawn animation on the home page |
 | `resume.pdf` | The résumé linked from every page |
 | `reports/`, `credentials/` | Coursework reports and certificates |
 | `_redirects` | Netlify redirects for pages that no longer exist |
@@ -28,13 +29,13 @@ Then open <http://localhost:8000>.
 
 ## Design notes
 
-The look borrows from 90s mecha anime without using any of its artwork: black title cards set in stretched heavy mincho, and a control-room panel for the arbiter demo. Orange and red appear only on black cards. Light mode uses violet links on pale grey, and dark mode uses green links on deep violet. All the colours are variables at the top of `style.css`.
+The look borrows from 90s mecha anime without using any of its artwork: black title cards set in stretched heavy mincho on every page. The site should read as a professional portfolio first, so keep the references quiet. As an accent, orange appears only on black cards. Light mode uses violet links on pale grey, and dark mode uses green links on deep violet. All the colours are variables at the top of `style.css`.
 
-The arbiter on the home page is a simplified teaching model, not the RTL from the paper. Its settings are at the top of that section in `main.js`.
+The desk doodle is drawn by `doodle.js`, which works like a flipbook: 12 slightly wobbly SVG drawings a second, in an 8 second loop. The speed, loop length and wobble are constants at the top of the file. Nothing in it flashes, it has a pause button, and it starts paused for visitors whose device asks for reduced motion. Please keep it that way.
 
 ## Keeping it up to date
 
-- **Double-blind papers:** `research.html` uses the neutral titles from the public résumé and leaves out artifact links. Add the real titles, venues and links once the reviews are over.
+- **Double-blind papers:** `research.html` uses the neutral titles from the public résumé and leaves out artifact links, and so does `resume.pdf`. Add the real titles, venues and links once the reviews are over.
 - **Résumé:** replace `resume.pdf` and keep the same file name.
 - **Shared header and footer:** these are repeated in each HTML file, so change them in all five.
 - **Contact form:** it posts to the Formspree address in the form's `action` in `index.html`.

@@ -2,13 +2,12 @@
    Tokens
    Light theme: pale grey paper, black title cards, violet links.
    Dark theme: deep violet ground, green links.
-   Orange and red belong to the arbiter panel and the title cards only.
+   Orange belongs to the black cards only.
    ========================================================================== */
 :root {
   --black: #000;
   --white: #fff;
   --orange: #ff8a1f;
-  --red: #e0281c;
 
   --ground: #e6e7e8;
   --ink: #131217;
@@ -306,103 +305,35 @@ main:has(> .full) {
 }
 
 /* ==========================================================================
-   Arbiter panel
+   Desk doodle on the home page
    ========================================================================== */
-.arbiter svg {
+.doodle svg {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.arbiter .block {
-  fill: var(--black);
-  stroke: var(--orange);
-  stroke-width: 3;
-}
-
-.arbiter text {
-  fill: var(--orange);
-  font-family: var(--body);
-  font-size: 21px;
-  font-weight: 700;
-}
-
-.arbiter .count {
-  font-family: var(--display);
-  font-stretch: 62.5%;
-  font-weight: 900;
-  font-size: 92px;
-  letter-spacing: -0.02em;
-}
-
-.arbiter .end {
-  text-anchor: end;
-}
-
-.arbiter .mid {
-  text-anchor: middle;
-}
-
-.arbiter [data-state="granted"] .block {
-  fill: var(--orange);
-}
-
-.arbiter [data-state="granted"] text {
-  fill: var(--black);
-}
-
-.arbiter [data-state="starved"] .block {
-  fill: var(--red);
-  stroke: var(--red);
-}
-
-.arbiter [data-state="starved"] text {
-  fill: var(--white);
-}
-
-.arbiter figcaption {
-  margin-top: 1.1rem;
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-.arbiter figcaption p {
-  max-width: 52ch;
-}
-
-.arbiter-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.1rem;
-}
-
-.arbiter-controls button {
-  padding: 0.45rem 0.95rem;
-  border: 2px solid var(--orange);
-  background: var(--black);
-  color: var(--orange);
-  font: 700 1rem/1.4 var(--body);
+.doodle button {
+  display: block;
+  margin-left: auto;
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--white);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
   cursor: pointer;
 }
 
-.arbiter-controls button:hover {
-  color: var(--white);
+.doodle button[hidden] {
+  display: none;
 }
 
-.arbiter-controls button[aria-pressed="true"] {
-  background: var(--orange);
-  color: var(--black);
-}
-
-.arbiter-controls .pause {
-  margin-left: auto;
-  border-color: transparent;
-  color: var(--white);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+.doodle button:hover {
+  color: var(--orange);
 }
 
 /* ==========================================================================
@@ -670,7 +601,7 @@ main:has(> .full) {
     font-size: clamp(4.5rem, 27vw, 14rem);
   }
 
-  .arbiter {
+  .doodle {
     max-width: 38rem;
   }
 
@@ -709,7 +640,6 @@ main:has(> .full) {
 }
 
 @media print {
-  .arbiter,
   .contact form,
   .site-nav,
   .theme-toggle {
