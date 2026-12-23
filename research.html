@@ -153,7 +153,7 @@
 
     <section class="section" id="audit">
       <div class="wrap split">
-        <h2>Security audit</h2>
+        <h2>Security audits</h2>
         <div class="entries">
           <article class="entry">
             <h3>Weight-Space Programming</h3>
@@ -162,6 +162,12 @@
             <div class="links">
               <a href="https://github.com/pd241008/NullSpace">Code and proofs</a>
             </div>
+          </article>
+          <article class="entry">
+            <h3>PyTorch Concepts</h3>
+            <p>PyTorch Concepts is an open-source library for models that explain their decisions through concepts a person can read and override. P.&nbsp;Desai and I reviewed its code and tested whether those overrides really control the model.</p>
+            <p>In one of its main designs, concept embedding models, they did not. On network intrusion data we forced every concept to “benign”, and the model still flagged 98.24% of the attacks, because the evidence reached the decision by another route. We built a gated version that closes that route and is also more accurate, at 86.35% against 82.91%. The algebra behind the leak and the fix is machine-checked in Lean&nbsp;4.</p>
+            <p>The code review also found unsafe handling of untrusted input, and we proposed fixes.</p>
           </article>
         </div>
       </div>

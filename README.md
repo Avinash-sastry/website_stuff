@@ -9,7 +9,7 @@ My portfolio: research, projects and background. Plain HTML, CSS and JavaScript 
 | File | What it is |
 | --- | --- |
 | `index.html` | Home page, with the desk doodle and the contact panel |
-| `research.html` | Papers and the security audit |
+| `research.html` | Papers and the security audits |
 | `projects.html` | Milan ticketing platform, side project, coursework |
 | `background.html` | Education, experience, skills, certificates |
 | `thank-you.html` | Shown after the contact form is sent |
@@ -35,6 +35,7 @@ The desk doodle is drawn by `doodle.js`, which works like a flipbook: 12 slightl
 
 ## Keeping it up to date
 
+- **PyTorch Concepts audit:** the page leaves out file names and exploit details. Add a link to the full audit once the maintainers have been told and the problems are fixed.
 - **Double-blind papers:** `research.html` uses the neutral titles from the public résumé and leaves out artifact links, and so does `resume.pdf`. A note under the "Under review" heading says so. Add the real titles, venues and links, and remove the note, once the reviews are over.
 - **Résumé:** replace `resume.pdf` and keep the same file name.
 - **Shared header and footer:** these are repeated in each HTML file, so change them in all five.
