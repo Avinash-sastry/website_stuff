@@ -1,245 +1,182 @@
-/* ==========================================================================
-   IIFE to encapsulate all script logic
-   ========================================================================== */
-(function() {
+(function () {
+  'use strict';
 
+  /* Theme ----------------------------------------------------------------
+     The saved or system theme is applied by a small inline script in <head>
+     so the page never flashes the wrong colours. This only handles the button. */
+  const root = document.documentElement;
+  const themeToggle = document.querySelector('.theme-toggle');
 
-    /* ==========================================================================
-       PAGE TRANSITION LOGIC (NEW)
-       ========================================================================== */
-    window.addEventListener('load', () => {
-        const transitionScreen = document.querySelector('.transition-screen');
-        if (transitionScreen) {
-            transitionScreen.classList.add('is-active');
-        }
+  if (themeToggle) {
+    const label = () => {
+      themeToggle.textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode';
+    };
+    label();
+    themeToggle.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('theme', root.dataset.theme);
+      } catch (e) { /* private browsing: the choice just isn't remembered */ }
+      label();
+    });
+  }
+
+  /* Bus arbiter ----------------------------------------------------------
+     A small teaching model, not the published RTL. Four masters share one
+     bus. Each cycle, one waiting master is granted. "Fixed" always picks the
+     highest priority. "Adaptive" does the same until somebody has waited
+     AGE_LIMIT cycles, then serves whoever has waited longest. */
+  const arbiter = document.querySelector('.arbiter');
+
+  if (arbiter) {
+    const AGE_LIMIT = 5;
+    const STARVED_AT = 12;
+    const CYCLE_MS = 650;
+
+    // Highest priority first. `load` is the chance of a new request each cycle.
+    const masters = [
+      { id: 'cpu', load: 0.8 },
+      { id: 'gpu', load: 0.65 },
+      { id: 'dma', load: 0.45 },
+      { id: 'audio', load: 0.4 }
+    ].map((m) => {
+      const el = arbiter.querySelector(`[data-master="${m.id}"]`);
+      return {
+        ...m,
+        el,
+        count: el.querySelector('.count'),
+        note: el.querySelector('.note'),
+        waiting: false,
+        wait: 0
+      };
     });
 
-    const allLinks = document.querySelectorAll('a:not([target="_blank"]):not([href*="#"])');
+    const cycleText = arbiter.querySelector('[data-cycle]');
+    const caption = arbiter.querySelector('[data-caption]');
+    const policyButtons = arbiter.querySelectorAll('[data-policy]');
+    const pauseButton = arbiter.querySelector('.pause');
 
-    allLinks.forEach(link => {
-        link.addEventListener('click', e => {
-            // Check if it's a link to a file (like a PDF) and ignore it for transitions
-            if (link.href.match(/\.(pdf|jpg|jpeg|png|gif)$/i)) {
-                return;
-            }
-
-            e.preventDefault();
-            const transitionScreen = document.querySelector('.transition-screen');
-            const destination = link.href;
-            
-            if (transitionScreen) {
-                transitionScreen.classList.remove('is-active');
-            }
-            
-            setTimeout(() => {
-                window.location.href = destination;
-            }, 500); // Match this duration to the CSS transition time
-        });
-    });
-
-    
-
-   /* ==========================================================================
-       2. HERO PARAGRAPH TYPEWRITER EFFECT (CORRECTED)
-       ========================================================================== */
-    // This event fires when the initial HTML document has been completely loaded and parsed.
-    document.addEventListener('DOMContentLoaded', () => {
-        const paragraphElement = document.getElementById('hero-paragraph-typewriter');
-
-        // Only run this code if we are on the home page (where the element exists)
-        if (!paragraphElement) {
-            return;
-        }
-
-        const textToType = paragraphElement.textContent.trim();
-        let animationStarted = false;
-
-        function startTypewriter() {
-            if (animationStarted) return;
-            animationStarted = true;
-
-            paragraphElement.textContent = ''; // Clear the paragraph initially
-
-            let i = 0;
-            const typingSpeed = 25; // Speed in milliseconds
-
-            function type() {
-                if (i < textToType.length) {
-                    paragraphElement.textContent += textToType.charAt(i);
-                    i++;
-                    setTimeout(type, typingSpeed);
-                }
-            }
-            type(); // Start the animation
-        }
-
-        // Start the animation after the page transition has finished.
-        setTimeout(startTypewriter, 500);
-    });
-
-
-    /* ==========================================================================
-       Theme Toggle Logic
-       ========================================================================== */
-    const themeToggle = document.getElementById('theme-toggle');
-    const body = document.body;
-
-    // Apply saved theme on page load
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-        body.classList.add('dark-mode');
-    }
-
-    // Add click event listener to the toggle button if it exists
-    if (themeToggle) {
-        themeToggle.addEventListener('click', () => {
-            body.classList.toggle('dark-mode');
-            // Save the user's preference to localStorage
-            if (body.classList.contains('dark-mode')) {
-                localStorage.setItem('theme', 'dark');
-            } else {
-                localStorage.setItem('theme', 'light');
-            }
-        });
-    }
-
-
-    /* ==========================================================================
-       Header Scroll Behavior (Only on Home Page)
-       ========================================================================== */
-    const header = document.querySelector('header');
-    // This logic should only apply if a header exists and the hero image is active
-    if (header && body.classList.contains('hero-image-active')) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        });
-    }
-
-
-    /* ==========================================================================
-       AOS (Animate on Scroll) Initialization
-       ========================================================================== */
-    // Check if AOS is defined before initializing
-    if (typeof AOS !== 'undefined') {
-        AOS.init({
-            once: true,
-            duration: 600,
-            easing: 'ease-in-out'
-        });
-    }
-
-
-    /* ==========================================================================
-       Modal Logic (Home Page)
-       ========================================================================== */
-    function setupModal(cardId, modalId) {
-        const card = document.getElementById(cardId);
-        const modal = document.getElementById(modalId);
-
-        if (!card || !modal) return;
-
-        const closeButton = modal.querySelector('.close-button');
-
-        card.onclick = () => {
-            modal.style.display = 'block';
-        };
-
-        if (closeButton) {
-            closeButton.onclick = () => {
-                modal.style.display = 'none';
-            };
-        }
-    }
-
-    setupModal('academic-card', 'academic-modal');
-    setupModal('skills-card', 'skills-modal');
-    setupModal('extracurricular-card', 'extracurricular-modal');
-
-    window.onclick = (event) => {
-        if (event.target.classList.contains('modal')) {
-            event.target.style.display = 'none';
-        }
+    const captions = {
+      fixed: 'Fixed priority: the CPU always goes first, so DMA and audio can wait forever.',
+      adaptive: 'Adaptive: once a master has waited too long it jumps the queue, so nobody starves.'
     };
 
+    let policy = 'fixed';
+    let cycle = 0;
+    let timer = null;
 
-    /* ==========================================================================
-       Konami Code Easter Egg
-       ========================================================================== */
-    const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-    let konamiIndex = 0;
-    document.addEventListener('keydown', (e) => {
-        if (e.key === konamiCode[konamiIndex]) {
-            konamiIndex++;
-            if (konamiIndex === konamiCode.length) {
-                if (typeof confetti !== 'undefined') {
-                    confetti({
-                        particleCount: 150,
-                        spread: 90,
-                        origin: { y: 0.6 }
-                    });
-                }
-                konamiIndex = 0;
-            }
-        } else {
-            konamiIndex = 0;
+    const pick = () => {
+      const waiting = masters.filter((m) => m.waiting);
+      if (!waiting.length) return null;
+      if (policy === 'adaptive') {
+        const oldest = waiting.reduce((a, b) => (b.wait > a.wait ? b : a));
+        if (oldest.wait >= AGE_LIMIT) return oldest;
+      }
+      return waiting[0];
+    };
+
+    const step = () => {
+      cycle += 1;
+      masters.forEach((m) => {
+        if (!m.waiting && Math.random() < m.load) m.waiting = true;
+      });
+
+      const winner = pick();
+
+      masters.forEach((m) => {
+        let state = 'idle';
+        let note = 'idle';
+        if (m === winner) {
+          m.waiting = false;
+          m.wait = 0;
+          state = 'granted';
+          note = 'has the bus';
+        } else if (m.waiting) {
+          m.wait += 1;
+          state = m.wait >= STARVED_AT ? 'starved' : 'waiting';
+          note = state === 'starved' ? 'starved' : 'waiting';
         }
+        m.el.dataset.state = state;
+        m.count.textContent = m.wait;
+        m.note.textContent = note;
+      });
+
+      cycleText.textContent = cycle;
+    };
+
+    const setRunning = (run) => {
+      clearInterval(timer);
+      timer = run ? setInterval(step, CYCLE_MS) : null;
+      pauseButton.textContent = run ? 'Pause' : 'Run';
+    };
+
+    policyButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        policy = button.dataset.policy;
+        policyButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        caption.textContent = captions[policy];
+        step();
+      });
     });
 
+    pauseButton.addEventListener('click', () => setRunning(!timer));
 
-    /* ==========================================================================
-       Contact Form Submission Logic (Home Page)
-       ========================================================================== */
-    const contactForm = document.getElementById('contact-form');
+    // Start partway in, so the first frame already shows a bus under load.
+    for (let i = 0; i < 9; i += 1) step();
+    setRunning(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
 
-    if (contactForm) {
-        contactForm.addEventListener('submit', function(event) {
-            event.preventDefault();
+  /* Contact form --------------------------------------------------------- */
+  const form = document.getElementById('contact-form');
 
-            const formData = new FormData(contactForm);
-            const formspreeEndpoint = 'https://formspree.io/f/xblyoykb';
+  if (form) {
+    const status = form.querySelector('.form-status');
+    const button = form.querySelector('button');
 
-            fetch(formspreeEndpoint, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'Accept': 'application/json'
-                }
-            }).then(response => {
-                if (response.ok) {
-                    window.location.href = '/thank-you.html';
-                } else {
-                    response.json().then(data => {
-                        if (Object.hasOwn(data, 'errors')) {
-                            alert(data["errors"].map(error => error["message"]).join(", "));
-                        } else {
-                            alert('Oops! There was a problem submitting your form');
-                        }
-                    });
-                }
-            }).catch(error => {
-                console.error('Form submission error:', error);
-                alert('Oops! There was a network problem.');
-            });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      status.textContent = '';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' }
         });
-    }
+        if (response.ok) {
+          window.location.href = 'thank-you.html';
+          return;
+        }
+        const data = await response.json().catch(() => ({}));
+        status.textContent = data.errors
+          ? data.errors.map((e) => e.message).join(', ')
+          : 'The message was not sent. Try again, or email me directly.';
+      } catch (e) {
+        status.textContent = 'The message was not sent. Check your connection, or email me directly.';
+      }
+      button.disabled = false;
+      button.textContent = 'Send message';
+    });
+  }
 
+  /* Konami code ---------------------------------------------------------- */
+  const code = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let position = 0;
 
-    /* ==========================================================================
-       3D TILT EFFECT INITIALIZATION (NEW)
-       ========================================================================== */
-    // Check if the VanillaTilt library is loaded before trying to use it
-    if (typeof VanillaTilt !== 'undefined') {
-        VanillaTilt.init(document.querySelectorAll(".project-card"), {
-            max: 15,        // Max tilt rotation (degrees)
-            speed: 400,     // Speed of the enter/exit transition
-            glare: true,    // If it should have a "glare" effect
-            "max-glare": 0.5 // The glare opacity (0.5 = 50%)
-        });
-    }
+  document.addEventListener('keydown', (event) => {
+    position = event.key === code[position] ? position + 1 : Number(event.key === code[0]);
+    if (position < code.length) return;
+    position = 0;
 
-
-})(); // End of IIFE
+    const card = document.createElement('dialog');
+    card.className = 'finale';
+    card.setAttribute('aria-label', 'Congratulations');
+    card.innerHTML = '<p class="kana" lang="ja">おめでとう</p><button type="button">Thank you, everyone</button>';
+    card.querySelector('button').addEventListener('click', () => card.close());
+    card.addEventListener('close', () => card.remove());
+    document.body.append(card);
+    card.showModal();
+  });
+})();

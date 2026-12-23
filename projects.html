@@ -1,151 +1,151 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Projects | Avinash Sastry</title>
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <!-- External Stylesheets -->
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects by Avinash Sastry</title>
+  <meta name="description" content="The Milan festival ticketing platform, a timetable app and coursework reports.">
+  <meta property="og:title" content="Projects by Avinash Sastry">
+  <meta property="og:description" content="The Milan festival ticketing platform, a timetable app and coursework reports.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://avinash-sastry-007.netlify.app/projects.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&family=Noto+Serif:wdth,wght@62.5,900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- THIS IS THE NEW LINE TO ADD FOR PAGE TRANSITIONS -->
-    <div class="transition-screen"></div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html">Avinash Sastry</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="research.html">Research</a></li>
+          <li><a href="projects.html" aria-current="page">Projects</a></li>
+          <li><a href="background.html">Background</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button">Dark mode</button>
+    </div>
+  </header>
 
-    <!-- Header -->
-    <header>
-        <div class="container header-content">
-           <a href="index.html" class="logo" data-text="Avinash Sastry">Avinash Sastry</a>
-
-            <nav>
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="projects.html" class="active">Projects</a></li>
-                    <li><a href="internships.html">Internships</a></li>
-                    <li><a href="certifications.html">Certifications</a></li>
-                    <li><a href="index.html#contact">Contact</a></li>
-                </ul>
-            </nav>
-            <button id="theme-toggle" title="Toggle theme"><i id="moon-icon" class="fas fa-moon"></i><i id="sun-icon" class="fas fa-sun"></i></button>
+  <main id="main">
+    <section class="title-card on-black">
+      <div class="wrap">
+        <span class="kanji" lang="ja" aria-hidden="true">制作</span>
+        <div>
+          <h1>Projects</h1>
+          <p>One production system, one side project, and the coursework reports I still think are worth reading.</p>
         </div>
-    </header>
+      </div>
+    </section>
 
-    <!-- Main Content -->
-    <main>
-        <section id="projects" class="work">
-            <div class="container">
-
-                <div class="section-header" data-aos="fade-up">
-                    <h2>Course Projects</h2>
-                    <p>Key academic and personal project reports.</p>
-                </div>
-
-                <!-- Artificial Intelligence Section -->
-                <div class="section-header" data-aos="fade-up">
-                    <h3 style="color: var(--accent);">Artificial Intelligence</h3>
-                </div>
-                <div class="projects-grid">
-                    <div class="project-card" data-aos="fade-up" data-tilt>
-                        <div class="project-info">
-                            <h3>DrugCheck: Medication Interaction Analyzer</h3>
-                            <div class="description">
-                                <p>An AI-powered web application designed to prevent harmful drug-drug interactions. Leveraging the Mistral AI language model, DrugCheck provides users with instant, easy-to-understand analysis of medication combinations, including severity levels and safety recommendations. The application was developed using React.js to offer a seamless and responsive user experience.</p>
-                            </div>
-                            <div class="links">
-                                <a href="reports/drugcheck-analyzer-report.pdf" target="_blank" class="btn-view-report"><i class="fas fa-file-pdf"></i> View Report</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Python Programming Section -->
-                <div class="section-header" data-aos="fade-up" style="margin-top: 4rem;">
-                    <h3 style="color: var(--accent);">Python Programming</h3>
-                </div>
-                <div class="projects-grid">
-                    <div class="project-card" data-aos="fade-up" data-tilt>
-                        <div class="project-info">
-                            <h3>International Cuisine Ordering System</h3>
-                            <div class="description">
-                                <p>This Python Tkinter application provides a simple GUI for users to browse and order food from various international cuisines, calculating the total with tax and confirming the order.</p>
-                            </div>
-                            <div class="links">
-                                <a href="reports/cuisine-system-report.pdf" target="_blank" class="btn-view-report"><i class="fas fa-file-pdf"></i> View Report</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Computer Organization and Architecture Section -->
-                <div class="section-header" data-aos="fade-up" style="margin-top: 4rem;">
-                    <h3 style="color: var(--accent);">Computer Organization and Architecture</h3>
-                </div>
-                <div class="projects-grid">
-                    <div class="project-card" data-aos="fade-up" data-tilt>
-                        <div class="project-info">
-                            <h3>Comparative Performance Analysis of Digital Multipliers</h3>
-                            <div class="description">
-                                <p>This project explores the efficiency of four digital multiplication algorithms for 8-bit inputs. The Shift-Add multiplier emerged as fastest, while Booth multipliers excelled with signed numbers.</p>
-                            </div>
-                            <div class="links">
-                                <a href="reports/digital-multipliers-report.pdf" target="_blank" class="btn-view-report"><i class="fas fa-file-pdf"></i> View Report</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Electromagnetic Theory and Interference Section -->
-                <div class="section-header" data-aos="fade-up" style="margin-top: 4rem;">
-                    <h3 style="color: var(--accent);">Electromagnetic Theory and Interference</h3>
-                </div>
-                <div class="projects-grid">
-                    <div class="project-card" data-aos="fade-up" data-tilt>
-                        <div class="project-info">
-                            <h3>Strategies for Reducing EMI in Modern Technology</h3>
-                            <div class="description">
-                                <p>A case study on mitigating EMI in smartphones, electric vehicles, and satellites, covering shielding, grounding, and filtering techniques to ensure resilience and performance.</p>
-                            </div>
-                            <div class="links">
-                                <a href="reports/emi-reduction-report.pdf" target="_blank" class="btn-view-report"><i class="fas fa-file-pdf"></i> View Report</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="project-card" data-aos="fade-up" data-aos-delay="100" data-tilt>
-                        <div class="project-info">
-                            <h3>Simulation Study on EMI in Waveguides</h3>
-                            <div class="description">
-                                <p>This MATLAB study analyzes EMI in waveguides and transmission lines, exploring how physical parameters affect wave behavior and the conditions for optimal efficiency.</p>
-                            </div>
-                            <div class="links">
-                                <a href="reports/waveguides-simulation-report.pdf" target="_blank" class="btn-view-report"><i class="fas fa-file-pdf"></i> View Report</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="social-links">
-                <a href="https://github.com/Avinash-sastry" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/avinash-sastry-b784342a8/" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-            </div>
-            <p>© 2025 Avinash Sastry. All rights reserved.</p>
+    <section class="section" id="milan">
+      <div class="wrap split">
+        <h2>Milan ticketing platform</h2>
+        <div>
+          <p>Milan is SRM’s cultural festival. As technical lead for the Directorate of Student Affairs, I designed the platform that sold its passes in 2025 and 2026, and kept it running while the sales were live.</p>
+          <dl class="facts">
+            <dt>Paid passes sold</dt><dd>More than 5,400</dd>
+            <dt>Users at the same time</dt><dd>More than 4,000</dd>
+            <dt>Failed payments</dt><dd>None</dd>
+            <dt>Uptime</dt><dd>99.9%</dd>
+            <dt>Hosting</dt><dd>Node.js on AWS EC2 with Docker and PM2, using about 60 to 70&nbsp;MB of memory</dd>
+            <dt>Sign-in</dt><dd>Google OAuth, plus our own one-time passcodes</dd>
+            <dt>Monitoring</dt><dd>Prometheus, Grafana and Loki</dd>
+          </dl>
         </div>
-    </footer>
+      </div>
+    </section>
 
-    <!-- Scripts -->
-     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.7.2/dist/vanilla-tilt.min.js"></script>
-    <script src="main.js"></script>
+    <section class="section" id="side-project">
+      <div class="wrap split">
+        <h2>Side project</h2>
+        <div class="entries">
+          <article class="entry">
+            <h3>SRM timetable app</h3>
+            <p>A drag-and-drop timetable builder for SRM students, written in React.</p>
+            <div class="links">
+              <a href="https://github.com/Avinash-sastry/SRM-timetable-app">Code</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="coursework">
+      <div class="wrap split">
+        <h2>Coursework</h2>
+        <div class="entries">
+          <article class="entry">
+            <h3>Comparing digital multipliers</h3>
+            <p class="meta">Computer organization and architecture</p>
+            <p>Four ways to multiply 8-bit numbers in hardware: shift-add, Booth, alternate Booth and bit-pair recoding. Shift-add was the fastest, and the Booth designs handled signed numbers best. Built in a team of four.</p>
+            <div class="links">
+              <a href="reports/digital-multipliers-report.pdf">Report</a>
+            </div>
+          </article>
+          <article class="entry">
+            <h3>Electromagnetic interference in waveguides</h3>
+            <p class="meta">Electromagnetic theory and interference</p>
+            <p>A MATLAB study of how the physical dimensions of waveguides and transmission lines change the way waves travel through them.</p>
+            <div class="links">
+              <a href="reports/waveguides-simulation-report.pdf">Report</a>
+            </div>
+          </article>
+          <article class="entry">
+            <h3>Reducing interference in modern devices</h3>
+            <p class="meta">Electromagnetic theory and interference</p>
+            <p>A case study of shielding, grounding and filtering in smartphones, electric vehicles and satellites.</p>
+            <div class="links">
+              <a href="reports/emi-reduction-report.pdf">Report</a>
+            </div>
+          </article>
+          <article class="entry">
+            <h3>DrugCheck</h3>
+            <p class="meta">Artificial intelligence</p>
+            <p>A React app that uses a Mistral language model to flag possible interactions between medicines and explain how serious they are.</p>
+            <div class="links">
+              <a href="reports/drugcheck-analyzer-report.pdf">Report</a>
+            </div>
+          </article>
+          <article class="entry">
+            <h3>International cuisine ordering system</h3>
+            <p class="meta">Programming for problem solving</p>
+            <p>A desktop ordering app in Python and Tkinter, from browsing the menu to a total with tax. Built in a team of two.</p>
+            <div class="links">
+              <a href="reports/cuisine-system-report.pdf">Report</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Avinash Sastry</p>
+      <ul>
+        <li><a href="mailto:avinashmarch3@gmail.com">Email</a></li>
+        <li><a href="https://github.com/Avinash-634">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/avinash-sastry-b784342a8/">LinkedIn</a></li>
+        <li><a href="resume.pdf">Résumé (PDF)</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
 </body>
 </html>

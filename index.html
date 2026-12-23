@@ -1,320 +1,191 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avinash Sastry | Portfolio</title>
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <!-- External Stylesheets -->
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avinash Sastry</title>
+  <meta name="description" content="Final-year electronics student working on VLSI, hardware and machine learning security, and formal proofs in Lean 4.">
+  <meta property="og:title" content="Avinash Sastry">
+  <meta property="og:description" content="Final-year electronics student working on VLSI, hardware and machine learning security, and formal proofs in Lean 4.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://avinash-sastry-007.netlify.app/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&family=Noto+Serif:wdth,wght@62.5,900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
 </head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<body class="hero-image-active">
-    <!-- NEW: Page transition element -->
-    <div class="transition-screen"></div>
-    <header>
-        <div class="container header-content">
-            <a href="index.html" class="logo" data-text="Avinash Sastry">Avinash Sastry</a>
-            
-            <nav>
-                <ul>
-                    <li><a href="index.html" class="active">Home</a></li>
-                    <li><a href="projects.html">Projects</a></li>
-                    <li><a href="internships.html">Internships</a></li>
-                    <li><a href="certifications.html">Certifications</a></li>
-                    <li><a href="index.html#contact">Contact</a></li>
-                </ul>
-            </nav>
-            <button id="theme-toggle" title="Toggle theme"><i id="moon-icon" class="fas fa-moon"></i><i id="sun-icon" class="fas fa-sun"></i></button>
-        </div>
-    </header>
-
-    <main>
-        <section class="hero">
-            <div class="container hero-content">
-                <h1>About Me</h1>
-                <p id="hero-paragraph-typewriter">Greetings! I'm Avinash Sastry, an enthusiastic and dedicated ECE student with a passion for Artificial Intelligence,UI/UX,Web and VLSI Design.
-                    My academic journey has equipped me with a solid foundation in Maths,Chemistry and Physics and I am eager to
-                    leverage my skills and knowledge to contribute meaningfully to the field of Electronics and
-                    Communication.</p>
-            </div>
-        </section>
-
-        <section id="work" class="work">
-            <div class="container">
-                <div class="section-header" data-aos="fade-up">
-                    <h2>Highlights</h2>
-                    <p>A snapshot of my skills and experiences</p>
-                </div>
-                <div class="projects-grid">
-                    <div class="project-card" data-aos="fade-up" id="academic-card" data-tilt>
-                        <div class="project-img project-gradient-1"><i class="fas fa-graduation-cap"></i></div>
-                        <div class="project-info">
-                            <h3>Academic Journey</h3>
-                            <p>My B.Tech in ECE at SRMIST, consistently achieving high grades and building a strong academic
-                                foundation.</p>
-                        </div>
-                    </div>
-                    <div class="project-card" data-aos="fade-up" data-aos-delay="100" id="skills-card" data-tilt>
-                        <div class="project-img project-gradient-2"><i class="fas fa-cogs"></i></div>
-                        <div class="project-info">
-                            <h3>Skills & Proficiencies</h3>
-                            <p>A blend of technical programming knowledge and strong multilingual communication capabilities.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="project-card" data-aos="fade-up" data-aos-delay="200" id="extracurricular-card" data-tilt>
-                        <div class="project-img project-gradient-3"><i class="fas fa-trophy"></i></div>
-                        <div class="project-info">
-                            <h3>Extracurriculars</h3>
-                            <p>Well-rounded experience including NCC, competitive school sports, and participation in
-                                theatre.</p>
-                        </div>
-                    </div>
-                    
-                    <div class="professional-membership-wrapper" data-aos="fade-up">
-                        <div class="project-card" data-tilt>
-                            <div class="project-img project-gradient-4"><i class="fas fa-sitemap"></i></div>
-                            <div class="project-info">
-                                <h3>Professional Memberships</h3>
-                                <p>An active member of the Institute of Electrical and Electronics Engineers (IEEE), engaging
-                                    with the professional community.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="contact" class="contact">
-            <div class="container">
-                <div class="contact-grid">
-                    <div class="contact-info" data-aos="fade-right">
-                        <h2>Get in Touch</h2>
-                        <div class="contact-methods">
-                            <div class="contact-item">
-                                <div class="contact-icon"><i class="fas fa-envelope"></i></div>
-                                <div>
-                                    <h3>Email</h3>
-                                    <p>aa0207@srmist.edu.in</p>
-                                </div>
-                            </div>
-                            <div class="contact-item">
-                                <div class="contact-icon"><i class="fas fa-phone"></i></div>
-                                <div>
-                                    <h3>Phone</h3>
-                                    <p>+91-9390846114</p>
-                                </div>
-                            </div>
-                            <div class="contact-item">
-                                <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
-                                <div>
-                                    <h3>Location</h3>
-                                    <p>Kattankalathur, India</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="contact-form" data-aos="fade-left">
-                        <form id="contact-form">
-                            <label for="name" class="visually-hidden">Your Name</label>
-                            <input type="text" id="name" name="name" placeholder="Your Name" required>
-                            
-                            <label for="email" class="visually-hidden">Your Email</label>
-                            <input type="email" id="email" name="email" placeholder="Your Email" required>
-                            
-                            <label for="message" class="visually-hidden">Your Message</label>
-                            <textarea id="message" name="message" placeholder="Your Message" required></textarea>
-                            
-                            <button type="submit" class="btn">Send Message <span class="btn-arrow">→</span></button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Modals -->
-    <div id="academic-modal" class="modal">
-        <div class="modal-content"><span class="close-button">×</span>
-            <h2>Academic Journey</h2>
-            <div class="modal-section">
-                <h3>B.Tech (Electronics and Communication)</h3>
-                <ul>
-                    <li><strong>Institution:</strong> SRM Institute of Sciences and Technology</li>
-                    <li><strong>Years:</strong> 2023 - 2027 (Currently in 5th Semester)</li>
-                    <li><strong>1st Sem GPA:</strong> 9.22</li>
-                    <li><strong>2nd Sem GPA:</strong> 9.48</li>
-                    <li><strong>3rd Sem GPA:</strong> 9.14</li>
-                    <li><strong>4th Sem GPA:</strong> 8.86</li>
-                </ul>
-            </div>
-            <div class="modal-section">
-                <h3>Class XII</h3>
-                <ul>
-                    <li><strong>Board:</strong> Board of Intermediate Education Andhra Pradesh</li>
-                    <li><strong>Years:</strong> 2021 - 2023</li>
-                    <li><strong>Percentage:</strong> 86.2%</li>
-                </ul>
-            </div>
-            <div class="modal-section">
-                <h3>Class X</h3>
-                <ul>
-                    <li><strong>Board:</strong> Central Board of Secondary Education</li>
-                    <li><strong>Year:</strong> 2021</li>
-                    <li><strong>Percentage:</strong> 90.6%</li>
-                </ul>
-            </div>
-        </div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html">Avinash Sastry</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="research.html">Research</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="background.html">Background</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button">Dark mode</button>
     </div>
-    <div id="skills-modal" class="modal">
-        <div class="modal-content"><span class="close-button">×</span>
-            <h2>Skills & Proficiencies</h2>
-            <div class="modal-section">
-                <h3>Technical Skills</h3>
-                <ul class="proficiency-list">
-                    <li><span>HTML</span>
-                        <div class="circles">
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle"></div>
-                            <div class="circle"></div>
-                        </div>
-                    </li>
-                    <li><span>CSS</span>
-                        <div class="circles">
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle"></div>
-                            <div class="circle"></div>
-                        </div>
-                    </li>
-                    <li><span>JavaScript</span>
-                        <div class="circles">
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle"></div>
-                            <div class="circle"></div>
-                            <div class="circle"></div>
-                        </div>
-                    </li>
-                    <li><span>C Programming</span>
-                        <div class="circles">
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle"></div>
-                            <div class="circle"></div>
-                        </div>
-                    </li>
-                    <li><span>Python</span>
-                        <div class="circles">
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle"></div>
-                            <div class="circle"></div>
-                            <div class="circle"></div>
-                        </div>
-                    </li>
-                    <li><span>Java</span>
-                        <div class="circles">
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle"></div>
-                            <div class="circle"></div>
-                            <div class="circle"></div>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-            <div class="modal-section">
-                <h3>Languages</h3>
-                <ul class="proficiency-list">
-                    <li><span>English</span>
-                        <div class="circles">
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                        </div>
-                    </li>
-                    <li><span>Telugu</span>
-                        <div class="circles">
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                        </div>
-                    </li>
-                    <li><span>Hindi</span>
-                        <div class="circles">
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle"></div>
-                        </div>
-                    </li>
-                    <li><span>Japanese</span>
-                        <div class="circles">
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle filled"></div>
-                            <div class="circle"></div>
-                            <div class="circle"></div>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
-    <div id="extracurricular-modal" class="modal">
-        <div class="modal-content"><span class="close-button">×</span>
-            <h2>Extracurriculars</h2>
-            <div class="modal-section">
-                <h3>NCC</h3>
-                <ul>
-                    <li><strong>Rank:</strong> Cadet</li>
-                    <li><strong>Certificate:</strong> 'A'</li>
-                    <li><strong>Unit:</strong> 6(A) AIR SQN(FLG) NCC, VSP</li>
-                    <li><strong>Directorate:</strong> Andhra Pradesh and Telangana</li>
-                </ul>
-            </div>
-            <div class="modal-section">
-                <h3>Kho-Kho</h3>
-                <ul>
-                    <li>Played at the school level, finishing as runner-up in the annual school sports fest.</li>
-                </ul>
-            </div>
-            <div class="modal-section">
-                <h3>Theatre</h3>
-                <ul>
-                    <li>Participated in various theatre productions during my school years.</li>
-                </ul>
-            </div>
-        </div>
-    </div>
+  </header>
 
-    <footer>
-        <div class="container">
-            <div class="social-links">
-                <a href="https://github.com/Avinash-sastry" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/avinash-sastry-b784342a8/" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+  <main id="main">
+    <section class="hero on-black">
+      <div class="wrap">
+        <div>
+          <h1><span>Avinash</span> <span>Sastry</span></h1>
+          <div class="hero-text">
+            <p>I’m a final-year electronics student at SRM Institute of Science and Technology, near Chennai. I design on-chip hardware, test the security claims made about machine learning systems, and prove what holds up in Lean&nbsp;4.</p>
+            <div class="hero-links">
+              <a href="research.html">Read my research</a>
+              <a href="resume.pdf">Résumé (PDF)</a>
             </div>
-            <p>© 2025 Avinash Sastry. All rights reserved.</p>
+          </div>
         </div>
-    </footer>
-    
-   <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.7.2/dist/vanilla-tilt.min.js"></script>
-    <script src="main.js"></script>
+
+        <figure class="arbiter">
+          <svg viewBox="0 0 560 420" role="img" aria-label="Simulation of four masters, CPU, GPU, DMA and audio, competing for one shared bus. Each block shows how many cycles that master has been waiting.">
+            <g data-master="cpu">
+              <polygon class="block" points="2,2 274,2 274,112 178,204 2,204"/>
+              <text class="start" x="22" y="36">CPU</text>
+              <text class="count" x="22" y="124">0</text>
+              <text class="note" x="22" y="184">idle</text>
+            </g>
+            <g data-master="gpu">
+              <polygon class="block" points="558,2 286,2 286,112 382,204 558,204"/>
+              <text class="end" x="538" y="36">GPU</text>
+              <text class="count end" x="538" y="124">0</text>
+              <text class="note end" x="538" y="184">idle</text>
+            </g>
+            <g data-master="dma">
+              <polygon class="block" points="2,216 178,216 274,308 274,418 2,418"/>
+              <text class="start" x="22" y="250">DMA</text>
+              <text class="count" x="22" y="338">0</text>
+              <text class="note" x="22" y="398">idle</text>
+            </g>
+            <g data-master="audio">
+              <polygon class="block" points="558,216 382,216 286,308 286,418 558,418"/>
+              <text class="end" x="538" y="250">Audio</text>
+              <text class="count end" x="538" y="338">0</text>
+              <text class="note end" x="538" y="398">idle</text>
+            </g>
+            <g>
+              <polygon class="block" points="280,126 368,210 280,294 192,210"/>
+              <text class="mid" x="280" y="206">Cycle</text>
+              <text class="mid" x="280" y="233" data-cycle>0</text>
+            </g>
+          </svg>
+          <div class="arbiter-controls" role="group" aria-label="Arbitration policy">
+            <button type="button" data-policy="fixed" aria-pressed="true">Fixed priority</button>
+            <button type="button" data-policy="adaptive" aria-pressed="false">Adaptive</button>
+            <button type="button" class="pause">Pause</button>
+          </div>
+          <figcaption>
+            <p data-caption>Fixed priority: the CPU always goes first, so DMA and audio can wait forever.</p>
+            <p>A simplified model of the problem behind <a href="https://www.researchgate.net/publication/416114220_Quad-Mode_Adaptive_Bus_Arbiter_with_Traffic-Aware_Starvation_Mitigation_for_VLSI_Systems">my bus arbiter paper</a>.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="wrap split">
+        <h2>What I’m working&nbsp;on</h2>
+        <div>
+          <div class="entries">
+            <article class="entry">
+              <h3>Sharing a bus without starving anyone</h3>
+              <p>A quad-mode bus arbiter that watches traffic and changes its arbitration policy to match, so low-priority masters still get served. Published at VEDAS 2026.</p>
+              <div class="links">
+                <a href="https://www.researchgate.net/publication/416114220_Quad-Mode_Adaptive_Bus_Arbiter_with_Traffic-Aware_Starvation_Mitigation_for_VLSI_Systems">Paper on ResearchGate</a>
+              </div>
+            </article>
+            <article class="entry">
+              <h3>Timing predictions that know their own error</h3>
+              <p>Graph neural networks can stand in for statistical static timing analysis, but a prediction is only useful with an honest margin. I study physics-informed surrogates with conformal calibration, which gives coverage guarantees without assuming a distribution. Under review at IEEE TCAD.</p>
+              <div class="links">
+                <a href="https://openreview.net/pdf?id=kzGEZzkM3v">Preprint on OpenReview</a>
+              </div>
+            </article>
+            <article class="entry">
+              <h3>What shared defenses give away</h3>
+              <p>When organizations pool model updates to defend against a new attack, the updates reveal who was hit first. In a ten-site federation we identified that organization with 96.4% accuracy, and secure aggregation only brought it down to around 60%.</p>
+            </article>
+            <article class="entry">
+              <h3>Defenses that fit on a microcontroller</h3>
+              <p>Stateful defenses against adversarial inputs, running bare-metal on an ARM Cortex-M4 in about 14&nbsp;KB of SRAM and on a Raspberry Pi&nbsp;5 as a three-thread Rust pipeline. Both were tested on the real hardware against attackers who adapt.</p>
+            </article>
+          </div>
+          <p class="more"><a href="research.html">All papers and the security audit</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="milan">
+      <div class="wrap split">
+        <h2>Running Milan’s ticketing</h2>
+        <div>
+          <p>Outside research, I’m technical lead for the platform behind Milan, SRM’s cultural festival. It sold more than 5,400 paid passes and handled over 4,000 people at once without a failed payment.</p>
+          <p class="links"><a href="projects.html">How it was built, and other projects</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact on-black" id="contact">
+      <div class="wrap split">
+        <div>
+          <h2>Contact</h2>
+          <p class="lede">Write to me about research, a project, or anything on this site.</p>
+          <div class="links">
+            <a href="mailto:avinashmarch3@gmail.com">avinashmarch3@gmail.com</a>
+            <a href="https://www.linkedin.com/in/avinash-sastry-b784342a8/">LinkedIn</a>
+            <a href="https://github.com/Avinash-634">GitHub</a>
+          </div>
+        </div>
+        <form id="contact-form" action="https://formspree.io/f/xblyoykb" method="POST">
+          <div>
+            <label for="name">Your name</label>
+            <input type="text" id="name" name="name" autocomplete="name" required>
+          </div>
+          <div>
+            <label for="email">Your email</label>
+            <input type="email" id="email" name="email" autocomplete="email" required>
+          </div>
+          <div>
+            <label for="message">Message</label>
+            <textarea id="message" name="message" required></textarea>
+          </div>
+          <button class="button" type="submit">Send message</button>
+          <p class="form-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Avinash Sastry</p>
+      <ul>
+        <li><a href="mailto:avinashmarch3@gmail.com">Email</a></li>
+        <li><a href="https://github.com/Avinash-634">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/avinash-sastry-b784342a8/">LinkedIn</a></li>
+        <li><a href="resume.pdf">Résumé (PDF)</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
 </body>
 </html>

@@ -2,26 +2,69 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thank You! | Avinash Sastry</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Message sent</title>
+  <meta name="description" content="Your message has been sent.">
+  <meta property="og:title" content="Message sent">
+  <meta property="og:description" content="Your message has been sent.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://avinash-sastry-007.netlify.app/thank-you.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <!-- External Stylesheets -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&family=Noto+Serif:wdth,wght@62.5,900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-  <main>
-    <section class="thank-you-section">
-      <div class="container">
-        <h1 style="color: var(--accent); font-size: 4rem; margin-bottom: 1.5rem;">✓</h1>
-        <h1>Thank You!</h1>
-        <p>Your message has been sent successfully. I will get back to you as soon as possible.</p>
-        <a href="index.html" class="btn">Return Home</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html">Avinash Sastry</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="research.html">Research</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="background.html">Background</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button">Dark mode</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="title-card on-black full">
+      <div class="wrap">
+        <span class="kanji" lang="ja" aria-hidden="true">受信</span>
+        <div>
+          <h1>Message sent</h1>
+          <p>Thanks for writing. I’ll reply by email. <a href="index.html">Back to the home page</a></p>
+        </div>
       </div>
     </section>
   </main>
-  
-  <!-- External Script to apply theme -->
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Avinash Sastry</p>
+      <ul>
+        <li><a href="mailto:avinashmarch3@gmail.com">Email</a></li>
+        <li><a href="https://github.com/Avinash-634">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/avinash-sastry-b784342a8/">LinkedIn</a></li>
+        <li><a href="resume.pdf">Résumé (PDF)</a></li>
+      </ul>
+    </div>
+  </footer>
+
   <script src="main.js"></script>
 </body>
 </html>
