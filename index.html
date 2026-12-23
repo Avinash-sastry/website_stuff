@@ -34,7 +34,7 @@
           <li><a href="research.html">Research</a></li>
           <li><a href="projects.html">Projects</a></li>
           <li><a href="background.html">Background</a></li>
-          <li><a href="index.html#contact">Contact</a></li>
+          <li><a href="#contact" data-contact>Contact</a></li>
         </ul>
       </nav>
       <button class="theme-toggle" type="button">Dark mode</button>
@@ -50,7 +50,10 @@
             <p>I’m a final-year electronics student at SRM Institute of Science and Technology, near Chennai. I design on-chip hardware, test the security claims made about machine learning systems, and prove what holds up in Lean&nbsp;4.</p>
             <div class="hero-links">
               <a href="research.html">Read my research</a>
-              <a href="resume.pdf">Résumé (PDF)</a>
+              <span>
+                <a href="resume.pdf">Résumé (PDF)</a>
+                <a href="mailto:avinashmarch3@gmail.com" data-contact>Contact</a>
+              </span>
             </div>
           </div>
         </div>
@@ -105,37 +108,39 @@
         </div>
       </div>
     </section>
-
-    <section class="contact on-black" id="contact">
-      <div class="wrap split">
-        <div>
-          <h2>Contact</h2>
-          <p class="lede">Write to me about research, a project, or anything on this site.</p>
-          <div class="links">
-            <a href="mailto:avinashmarch3@gmail.com">avinashmarch3@gmail.com</a>
-            <a href="https://www.linkedin.com/in/avinash-sastry-b784342a8/">LinkedIn</a>
-            <a href="https://github.com/Avinash-634">GitHub</a>
-          </div>
-        </div>
-        <form id="contact-form" action="https://formspree.io/f/xblyoykb" method="POST">
-          <div>
-            <label for="name">Your name</label>
-            <input type="text" id="name" name="name" autocomplete="name" required>
-          </div>
-          <div>
-            <label for="email">Your email</label>
-            <input type="email" id="email" name="email" autocomplete="email" required>
-          </div>
-          <div>
-            <label for="message">Message</label>
-            <textarea id="message" name="message" required></textarea>
-          </div>
-          <button class="button" type="submit">Send message</button>
-          <p class="form-status" role="status"></p>
-        </form>
-      </div>
-    </section>
   </main>
+
+  <!-- Opened by the Contact links, see main.js -->
+  <dialog class="contact on-black" id="contact" aria-labelledby="contact-title">
+    <button class="close" type="button">Close</button>
+    <div class="split">
+      <div>
+        <h2 id="contact-title">Contact</h2>
+        <p class="lede">Write to me about research, a project, or anything on this site.</p>
+        <div class="links">
+          <a href="mailto:avinashmarch3@gmail.com">avinashmarch3@gmail.com</a>
+          <a href="https://www.linkedin.com/in/avinash-sastry-b784342a8/">LinkedIn</a>
+          <a href="https://github.com/Avinash-634">GitHub</a>
+        </div>
+      </div>
+      <form id="contact-form" action="https://formspree.io/f/xblyoykb" method="POST">
+        <div>
+          <label for="name">Your name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required>
+        </div>
+        <div>
+          <label for="email">Your email</label>
+          <input type="email" id="email" name="email" autocomplete="email" required>
+        </div>
+        <div>
+          <label for="message">Message</label>
+          <textarea id="message" name="message" required></textarea>
+        </div>
+        <button class="button" type="submit">Send message</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+  </dialog>
 
   <footer class="site-footer">
     <div class="wrap">

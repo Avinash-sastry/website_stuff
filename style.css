@@ -1,33 +1,36 @@
 /* ==========================================================================
    Tokens
    Light theme: pale grey paper, black title cards, violet links.
-   Dark theme: deep violet ground, green links.
-   Orange belongs to the black cards only.
+   Dark theme: violet ground, green links.
+   Contrast was checked with simulated color blindness: small text stays above
+   6:1, and links are always underlined, so nothing depends on hue alone.
+   Orange and red belong to the black cards only.
    ========================================================================== */
 :root {
   --black: #000;
   --white: #fff;
   --orange: #ff8a1f;
+  --red: #f23a2a;
 
   --ground: #e6e7e8;
   --ink: #131217;
   --ink-soft: #4b4855;
-  --link: #55308d;
+  --link: #6232ad;
 
   --display: "Noto Serif", "Noto Serif JP", "Times New Roman", serif;
   --body: "Zen Kaku Gothic New", "Helvetica Neue", Arial, sans-serif;
 
   --gutter: clamp(1.25rem, 5vw, 5rem);
-  --wide: 84rem;
+  --wide: 110rem;
   --row-gap: clamp(2.5rem, 5vw, 4rem);
   --section: clamp(4.5rem, 10vw, 8.5rem);
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --ground: #1f1338;
+  --ground: #432a80;
   --ink: #f0edf6;
-  --ink-soft: #bdb3d2;
+  --ink-soft: #d3cae6;
   --link: #b3e05c;
   color-scheme: dark;
 }
@@ -43,7 +46,13 @@
 
 html {
   scroll-padding-top: 1.5rem;
+  scrollbar-width: none; /* the page still scrolls, only the bar is hidden */
   -webkit-text-size-adjust: 100%;
+}
+
+/* Same, for Safari before 18.2 */
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -215,17 +224,26 @@ h2 {
   color: var(--orange);
 }
 
-/* Home hero */
+/* Home hero: fills the first screen, whatever its size */
+.hero {
+  display: grid;
+  align-items: center;
+  /* 5.05rem is the height of the header */
+  min-height: calc(100vh - 5.05rem);
+  min-height: calc(100svh - 5.05rem);
+}
+
 .hero .wrap {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
   gap: 2rem clamp(2rem, 5vw, 5rem);
   align-items: end;
-  padding-block: clamp(2rem, 5vh, 4rem) clamp(3rem, 8vh, 5.5rem);
+  padding-block: clamp(1rem, 3vh, 2.5rem) clamp(1.5rem, 5vh, 4rem);
 }
 
 .hero h1 {
-  font-size: clamp(5rem, 12.6vw, 12.5rem);
+  /* As wide as the column allows, but short enough to leave room for the text */
+  font-size: clamp(4.5rem, min(12.6vw, (100vh - 23.5rem) / 2.6), 16rem);
   line-height: 0.8;
   letter-spacing: -0.035em;
   margin-left: -0.03em;
@@ -258,6 +276,12 @@ h2 {
   margin-top: 1.5rem;
 }
 
+/* Keeps the résumé and contact links side by side when the row wraps */
+.hero-links span {
+  display: flex;
+  gap: 2rem;
+}
+
 /* Page title cards: the Japanese word is the picture, the h1 is the title */
 .title-card .wrap {
   display: grid;
@@ -271,6 +295,7 @@ h2 {
   font-family: "Noto Serif JP", "Yu Mincho", serif;
   font-weight: 900;
   font-size: clamp(6rem, 19vw, 17rem);
+  color: var(--red);
   line-height: 0.95;
   letter-spacing: -0.06em;
   /* Tall, squeezed mincho, as on 90s broadcast title cards */
@@ -313,6 +338,12 @@ main:has(> .full) {
   height: auto;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+@media (min-width: 60.01rem) {
+  .doodle svg {
+    max-height: calc(100vh - 13rem);
+  }
 }
 
 .doodle button {
@@ -417,6 +448,13 @@ main:has(> .full) {
   margin-top: 0.35rem;
 }
 
+/* Short remark under a section heading */
+.note {
+  max-width: 36ch;
+  margin-top: 1.25rem;
+  color: var(--ink-soft);
+}
+
 /* Name and value pairs */
 .facts {
   display: grid;
@@ -445,12 +483,36 @@ main:has(> .full) {
 /* ==========================================================================
    Contact
    ========================================================================== */
-.contact .wrap {
-  padding-block: clamp(4rem, 9vw, 7rem);
+.contact {
+  width: min(62rem, 100% - 2rem);
+  max-height: calc(100% - 2rem);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border: 2px solid var(--orange);
+}
+
+.contact::backdrop {
+  background: rgb(0 0 0 / 0.75);
+}
+
+.contact .close {
+  display: block;
+  margin: 0 0 0.5rem auto;
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--white);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.contact .close:hover {
+  color: var(--orange);
 }
 
 .contact h2 {
-  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-size: clamp(3rem, 6vw, 5rem);
   line-height: 0.85;
 }
 
@@ -460,6 +522,7 @@ main:has(> .full) {
 
 .contact .links {
   flex-direction: column;
+  overflow-wrap: anywhere;
   margin-top: 1.5rem;
 }
 
@@ -640,7 +703,6 @@ main:has(> .full) {
 }
 
 @media print {
-  .contact form,
   .site-nav,
   .theme-toggle {
     display: none;

@@ -131,7 +131,7 @@
       });
       const a = side(left, 18);
       const b = side(right, 22);
-      draw([...a, ...b.slice().reverse()], { fill: '#43386f' });
+      draw([...a, ...b.slice().reverse()], { fill: '#5d4d99' });
       draw(side((left * 2 + right) / 3, 19).slice(0, 6), { width: 1.6 });
       draw(side((left + right * 2) / 3, 21).slice(0, 6), { width: 1.6 });
     };
@@ -206,11 +206,11 @@
     });
 
     /* Far arm, propping up the chin */
-    draw(limb([206, 262 + breath], [286, 322], [262, 238], 15, 15, 11), { fill: '#47307e' });
+    draw(limb([206, 262 + breath], [286, 322], [262, 238], 15, 15, 11), { fill: '#5a3fa0' });
     draw(head([[250, 240], [246, 224], [250, 212], [264, 208], [274, 216], [274, 230], [266, 242]]), { fill: '#b97f58' });
 
     /* Body */
-    draw([[178, 222], [150, 236 - breath], [126, 268 - breath], [112, 312], [110, 356], [118, 396], [160, 402], [206, 396], [216, 356], [222, 312], [226, 272 + breath], [216, 238]], { fill: '#5b3f99', again: true });
+    draw([[178, 222], [150, 236 - breath], [126, 268 - breath], [112, 312], [110, 356], [118, 396], [160, 402], [206, 396], [216, 356], [222, 312], [226, 272 + breath], [216, 238]], { fill: '#7354bd', again: true });
     draw([[128, 372], [160, 378], [204, 374]], { width: 1.8 });
 
     /* Near leg, tapping its foot to the music */
@@ -220,7 +220,7 @@
 
     /* Head, seen from the side */
     draw(head([[182, 184], [178, 212], [172, 234], [196, 246], [220, 240], [222, 206]]), { fill: '#b97f58' });
-    draw([[168, 232], [184, 244], [204, 246], [222, 238]], { width: 5, colour: '#5b3f99' });
+    draw([[168, 232], [184, 244], [204, 246], [222, 238]], { width: 5, colour: '#7354bd' });
     draw([[168, 232], [184, 246], [204, 249], [224, 240]], { width: 2.5 });
     draw(head([[246, 128], [252, 144], [251, 154], [260, 168], [266, 176], [256, 182], [258, 189], [254, 194], [256, 201], [248, 213], [230, 217], [208, 208], [192, 186], [190, 150], [214, 124]]), { fill: '#c98f66' });
     draw(head(blob(243, 167, 3.2, 3.8, 6)), { fill: '#2a1c33', width: 0, wobble: 0.4 });
@@ -254,7 +254,7 @@
     draw([[wrist[0] - 2, wrist[1] - 34], [wrist[0] + 8, wrist[1] - 12], [wrist[0] + 17, wrist[1] + 10]], { width: 6, wobble: 0.6 });
     draw([[wrist[0] - 2, wrist[1] - 34], [wrist[0] + 8, wrist[1] - 12], [wrist[0] + 15, wrist[1] + 6]], { width: 3, colour: '#ffb45e', wobble: 0.6 });
     draw([[-8, -9], [6, -11], [17, -5], [18, 4], [10, 10], [-6, 9]].map(([x, y]) => [wrist[0] + x, wrist[1] + y]), { fill: '#c98f66' });
-    draw(limb(shoulder, bend, [wrist[0] - 5, wrist[1]], 20, 18, 11), { fill: '#6a4cab', again: true });
+    draw(limb(shoulder, bend, [wrist[0] - 5, wrist[1]], 20, 18, 11), { fill: '#8f70d6', again: true });
 
     /* Music drifting out of the headphones */
     const stream = (k, lane) => [176 - 138 * k, 128 - 74 * k + lane + 15 * k * Math.sin(k * 5 - 4 * Math.PI * t)];

@@ -21,6 +21,36 @@
     });
   }
 
+  /* Contact panel --------------------------------------------------------
+     Links on other pages point to index.html#contact, which opens it too. */
+  const contact = document.getElementById('contact');
+
+  if (contact) {
+    const open = () => {
+      if (!contact.open) contact.showModal();
+    };
+    const openFromAddress = () => {
+      if (window.location.hash === '#contact') open();
+    };
+    document.querySelectorAll('[data-contact]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        open();
+      });
+    });
+    contact.querySelector('.close').addEventListener('click', () => contact.close());
+    contact.addEventListener('click', (event) => {
+      if (event.target === contact) contact.close(); // a click outside the panel
+    });
+    contact.addEventListener('close', () => {
+      if (window.location.hash === '#contact') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    });
+    window.addEventListener('hashchange', openFromAddress);
+    openFromAddress();
+  }
+
   /* Contact form --------------------------------------------------------- */
   const form = document.getElementById('contact-form');
 
