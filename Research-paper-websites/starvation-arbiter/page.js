@@ -133,11 +133,11 @@
         `<circle data-beat cx="${692 + k * 34}" cy="291" r="7" fill="#fff" stroke="${NAVY}" stroke-width="3"/>`).join('');
       const pane = (x, w) => `<rect x="${x}" y="156" width="${w}" height="92" rx="8" fill="#cfe0f5" stroke="${NAVY}" stroke-width="4"/>`;
       scene.innerHTML = `
-        <svg viewBox="${layout.box}" role="img" aria-label="Four chips with faces, named CPU, DSP, DMA and I/O, wait at a bus stop. A sign shows the present mode. One chip rides the bus at a time.">
+        <svg viewBox="${layout.box}" role="img" aria-label="Four chips with faces, named CPU, DSP, DMA and I/O, wait at a bus stop.${wide ? ' Its sign says Potheri in Tamil and shows the present mode.' : ''} One chip rides the bus at a time.">
           ${wide ? `<rect x="-2000" y="352" width="5240" height="60" fill="${NAVY}"/>` : `<rect x="-20" y="610" width="640" height="40" fill="${NAVY}"/><path d="M-20 287H620" stroke="${NAVY}" stroke-width="6"/>`}
           ${wide ? `<g><path d="M562 352V100" stroke="${NAVY}" stroke-width="8"/>
-            <rect x="512" y="40" width="100" height="92" rx="10" fill="${NAVY}"/>
-            <text x="562" y="76" text-anchor="middle" fill="${YELLOW}" font-size="17" font-weight="700" lang="ta" style="font-family:'Anek Tamil',sans-serif">பேருந்து</text>
+            <rect x="498" y="40" width="128" height="92" rx="10" fill="${NAVY}"/>
+            <text x="562" y="76" text-anchor="middle" fill="${YELLOW}" font-size="17" font-weight="700" lang="ta" style="font-family:'Anek Tamil',sans-serif">பொத்தேரி</text>
             <text x="562" y="112" text-anchor="middle" fill="#fff" font-size="28" font-weight="750" data-sign></text></g>` : ''}
           <g transform="translate(${layout.bus})">
             <rect x="684" y="150" width="140" height="150" fill="#fff"/>
