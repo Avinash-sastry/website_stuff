@@ -131,7 +131,7 @@
     return sum ? (sum * sum) / (x.length * x.reduce((a, b) => a + b * b, 0)) : 1;
   };
 
-  const api = { QuadArbiter, recommend, jain, HIGH, LIMIT };
+  const api = { QuadArbiter, recommend, jain, random, HIGH, LIMIT };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Quad = api;
 })(typeof window !== 'undefined' ? window : globalThis);

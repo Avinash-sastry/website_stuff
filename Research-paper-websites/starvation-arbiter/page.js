@@ -1,23 +1,21 @@
 (function () {
   'use strict';
 
-  const { QuadArbiter, recommend, jain, LIMIT } = window.Quad;
+  const { QuadArbiter, recommend, jain, random, LIMIT } = window.Quad;
   const $ = (id) => document.getElementById(id);
   const css = getComputedStyle(document.documentElement);
+  // For canvases, which need the present value. Everything else uses var() and follows the theme by itself.
   const color = (name) => css.getPropertyValue(`--${name}`).trim();
-  const NAVY = color('navy');
-  const RULE = color('rule');
-  const YELLOW = color('yellow');
   const SIGN = css.getPropertyValue('--sign');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const fmt = (x) => x.toLocaleString('en-US');
 
   // Highest priority first. The weights are examples chosen for this page.
   const MASTERS = [
-    { name: 'CPU', weight: 4, fill: color('cpu') },
-    { name: 'DSP', weight: 3, fill: color('dsp') },
-    { name: 'DMA', weight: 2, fill: color('dma') },
-    { name: 'I/O', weight: 1, fill: color('io') }
+    { name: 'CPU', weight: 4, key: 'cpu', fill: 'var(--cpu)' },
+    { name: 'DSP', weight: 3, key: 'dsp', fill: 'var(--dsp)' },
+    { name: 'DMA', weight: 2, key: 'dma', fill: 'var(--dma)' },
+    { name: 'I/O', weight: 1, key: 'io', fill: 'var(--io)' }
   ];
   const WEIGHTS = MASTERS.map((m) => m.weight);
   const MODES = {
@@ -50,19 +48,19 @@
   };
 
   /* The mode ribbon. The label says which mode it is, the shade only helps. */
-  const SHADE = { fp: '#fff', rr: color('tint'), wrr: RULE, lottery: YELLOW };
+  const SHADE = { fp: 'page', rr: 'tint', wrr: 'rule', lottery: 'yellow' };
   const ribbon = (c, modes, x0, step, y, h) => {
     c.font = `600 14px ${SIGN}`;
     c.textBaseline = 'middle';
     runs(modes, (mode, a, b) => {
       const w = (b - a) * step - 1.5;
-      c.fillStyle = SHADE[mode];
+      c.fillStyle = color(SHADE[mode]);
       c.fillRect(x0 + a * step, y, w, h);
-      c.strokeStyle = NAVY;
+      c.strokeStyle = color('ink');
       c.lineWidth = 1;
       if (w > 4) c.strokeRect(x0 + a * step + 0.5, y + 0.5, w - 1, h - 1);
       if (c.measureText(MODES[mode].short).width + 8 < w) {
-        c.fillStyle = NAVY;
+        c.fillStyle = color(mode === 'lottery' ? 'navy' : 'ink');
         c.fillText(MODES[mode].short, x0 + a * step + 5, y + h / 2 + 1);
       }
     });
@@ -71,11 +69,11 @@
   /* A chip on legs. The origin is the ground between its feet. */
   const chip = (m, i, mood = 'glad') => `
     <g class="chip" data-chip="${i}" data-mood="${mood}">
-      <g stroke="${NAVY}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <g stroke="var(--outline)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
         <path d="M-20 -24V-3H-28M20 -24V-3H28" fill="none" stroke-width="7"/>
         <path d="M-44 -80h-10M-44 -62h-10M44 -80h10M44 -62h10" fill="none" stroke-width="6"/>
         <rect x="-44" y="-106" width="88" height="82" rx="9" fill="${m.fill}"/>
-        <path d="M-10 -106a10 9 0 0 0 20 0" fill="${NAVY}" stroke="none"/>
+        <path d="M-10 -106a10 9 0 0 0 20 0" fill="var(--outline)" stroke="none"/>
       </g>
       <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
         <g class="mood glad"><path d="M-16 -78v1M16 -78v1" stroke-width="9"/><path d="M-10 -64q10 9 20 0"/></g>
@@ -84,7 +82,7 @@
         <g class="mood starved"><path d="M-22 -77h12M10 -77h12"/><path d="M-12 -60q4 -5 8 0t8 0t8 0"/></g>
         <g class="mood asleep"><path d="M-22 -78q6 5 12 0M10 -78q6 5 12 0"/><path d="M-3 -62h6"/></g>
       </g>
-      <g class="mood starved" fill="none" stroke="${NAVY}" stroke-width="1.6">
+      <g class="mood starved" fill="none" stroke="var(--outline)" stroke-width="1.6">
         <path d="M-54 -62L-78 0M-54 -62L-62 0M-54 -62L-44 0M-72 -16q6 4 12 0q6 5 12 0M-66 -32q4 3 8 0q4 4 7 0"/>
       </g>
       <text y="-34" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">${m.name}</text>
@@ -94,7 +92,7 @@
   const hero = (function () {
     const LAYOUT = {
       wide: { box: '0 0 1240 400', slots: [90, 215, 340, 465], queueY: 352, bus: [0, 0] },
-      tall: { box: '0 0 586 640', slots: [72, 219, 366, 513], queueY: 610, bus: [-640, -65] }
+      tall: { box: '0 0 586 584', slots: [72, 219, 366, 513], queueY: 554, bus: [-640, -65] }
     };
     const STARVING = 60;
     const scene = $('scene');
@@ -130,31 +128,33 @@
       layout = LAYOUT[small.matches ? 'tall' : 'wide'];
       const wide = !small.matches;
       const dots = Array.from({ length: 8 }, (_, k) =>
-        `<circle data-beat cx="${692 + k * 34}" cy="291" r="7" fill="#fff" stroke="${NAVY}" stroke-width="3"/>`).join('');
-      const pane = (x, w) => `<rect x="${x}" y="156" width="${w}" height="92" rx="8" fill="#cfe0f5" stroke="${NAVY}" stroke-width="4"/>`;
+        `<circle data-beat cx="${692 + k * 34}" cy="291" r="7" fill="var(--dot)" stroke="var(--navy)" stroke-width="3"/>`).join('');
+      const pane = (x, w) => `<rect x="${x}" y="156" width="${w}" height="92" rx="8" fill="var(--glass)" stroke="var(--navy)" stroke-width="4"/>`;
       scene.innerHTML = `
         <svg viewBox="${layout.box}" role="img" aria-label="Four chips with faces, named CPU, DSP, DMA and I/O, wait at a bus stop.${wide ? ' Its sign says Potheri in Tamil and shows the present mode.' : ''} One chip rides the bus at a time.">
-          ${wide ? `<rect x="-2000" y="352" width="5240" height="60" fill="${NAVY}"/>` : `<rect x="-20" y="610" width="640" height="40" fill="${NAVY}"/><path d="M-20 287H620" stroke="${NAVY}" stroke-width="6"/>`}
-          ${wide ? `<g><path d="M562 352V100" stroke="${NAVY}" stroke-width="8"/>
-            <rect x="498" y="40" width="128" height="92" rx="10" fill="${NAVY}"/>
-            <text x="562" y="76" text-anchor="middle" fill="${YELLOW}" font-size="17" font-weight="700" lang="ta" style="font-family:'Anek Tamil',sans-serif">பொத்தேரி</text>
-            <text x="562" y="112" text-anchor="middle" fill="#fff" font-size="28" font-weight="750" data-sign></text></g>` : ''}
+          ${wide ? `<rect x="-2000" y="352" width="5240" height="60" fill="var(--road)"/>` : `<rect x="-20" y="554" width="640" height="40" fill="var(--road)"/><path d="M-20 287H620" stroke="var(--outline)" stroke-width="6"/>`}
+          ${wide ? `<g class="night" fill="#eef1fb"><circle cx="118" cy="62" r="2.5"/><circle cx="262" cy="24" r="2"/><circle cx="398" cy="84" r="2.5"/><circle cx="455" cy="18" r="2"/><circle cx="700" cy="38" r="2"/><circle cx="842" cy="58" r="2.5"/><circle cx="975" cy="20" r="2"/>
+            <path d="M1140 14a30 30 0 1 0 32 40a25 25 0 0 1 -32 -40Z" fill="var(--yellow)"/></g>` : ''}
+          ${wide ? `<g><path d="M562 352V100" stroke="var(--outline)" stroke-width="8"/>
+            <rect x="498" y="40" width="128" height="92" rx="10" fill="var(--post)"/>
+            <text x="562" y="76" text-anchor="middle" fill="var(--post-name)" font-size="17" font-weight="700" lang="ta" style="font-family:'Anek Tamil',sans-serif">பொத்தேரி</text>
+            <text x="562" y="112" text-anchor="middle" fill="var(--post-mode)" font-size="28" font-weight="750" data-sign></text></g>` : ''}
           <g transform="translate(${layout.bus})">
-            <rect x="684" y="150" width="140" height="150" fill="#fff"/>
+            <rect x="684" y="150" width="140" height="150" fill="var(--inside)"/>
           </g>
           ${MASTERS.map((m, i) => chip(m, i)).join('')}
           <g transform="translate(${layout.bus})">
-            <path fill-rule="evenodd" fill="#fff" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"
+            <path fill-rule="evenodd" fill="var(--bus)" stroke="var(--navy)" stroke-width="5" stroke-linejoin="round"
               d="M672 88H1170q22 0 27 24l13 118v96q0 10 -10 10H662q-10 0 -10 -10V108q0 -20 20 -20ZM692 152q-8 0 -8 8v104q0 8 8 8h124q8 0 8 -8V160q0 -8 -8 -8Z"/>
-            <rect x="684" y="100" width="380" height="42" rx="6" fill="${NAVY}"/>
-            <text x="700" y="129" fill="${YELLOW}" font-size="25" font-weight="650" data-board></text>
+            <rect x="684" y="100" width="380" height="42" rx="6" fill="var(--navy)"/>
+            <text x="700" y="129" fill="var(--yellow)" font-size="25" font-weight="650" data-board></text>
             ${pane(842, 92)}${pane(950, 92)}
-            <path d="M1062 156h104q10 0 12 10l10 82h-126Z" fill="#cfe0f5" stroke="${NAVY}" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M1062 156h104q10 0 12 10l10 82h-126Z" fill="var(--glass)" stroke="var(--navy)" stroke-width="4" stroke-linejoin="round"/>
             ${dots}
-            <g fill="${NAVY}"><circle cx="770" cy="338" r="27"/><circle cx="1090" cy="338" r="27"/></g>
+            <g fill="var(--wheel)"><circle cx="770" cy="338" r="27"/><circle cx="1090" cy="338" r="27"/></g>
             <g fill="#fff"><circle cx="770" cy="338" r="10"/><circle cx="1090" cy="338" r="10"/></g>
           </g>
-          ${MASTERS.map((m, i) => `<g data-label="${i}" text-anchor="middle" fill="${NAVY}">
+          ${MASTERS.map((m, i) => `<g data-label="${i}" text-anchor="middle" fill="var(--sun-ink)">
             <text class="count" x="${layout.slots[i]}" y="${layout.queueY - 146}" font-size="42" font-weight="750"></text>
             <text x="${layout.slots[i]}" y="${layout.queueY - 122}" font-size="19" font-weight="600" data-state></text></g>`).join('')}
         </svg>`;
@@ -187,7 +187,7 @@
       if (sign) { sign.textContent = mode.short; sign.setAttribute('font-size', mode.short.length > 3 ? 24 : 32); }
       scene.querySelector('[data-board]').textContent = on < 0 ? 'Waiting for riders' : `${MASTERS[on].name}, ${rider.beat} of ${rider.of}`;
       scene.querySelectorAll('[data-beat]').forEach((dot, k) => {
-        dot.setAttribute('fill', on >= 0 && k < rider.beat ? MASTERS[on].fill : '#fff');
+        dot.setAttribute('fill', on >= 0 && k < rider.beat ? MASTERS[on].fill : 'var(--dot)');
         dot.setAttribute('opacity', on >= 0 && k >= rider.of ? 0.25 : 1);
       });
       const who = arb.policy === 'adaptive' ? 'The controller recommends' : 'Set by hand to';
@@ -204,13 +204,13 @@
       const row = (h - top) / 4;
       ribbon(c, shown.map((s) => s.mode), x0, step, 0, 22);
       c.font = `600 16px ${SIGN}`;
-      c.fillStyle = NAVY;
+      c.fillStyle = color('ink');
       c.fillText('Mode', 0, 12);
       MASTERS.forEach((m, i) => {
         const y = top + row * (i + 0.5);
-        c.fillStyle = NAVY;
+        c.fillStyle = color('ink');
         c.fillText(m.name, 0, y + 1);
-        c.fillStyle = m.fill;
+        c.fillStyle = color(m.key);
         runs(shown.map((s) => s.state[i]), (s, a, b) => {
           const t = [0, 2, 6, row * 0.7][s];
           if (t) c.fillRect(x0 + a * step, y - t / 2, (b - a) * step - (s === 3 ? 1 : 0), t);
@@ -295,7 +295,8 @@
     $('master-key').innerHTML = MASTERS.map((m) => `<li><i style="background:${m.fill}"></i>${m.name}, weight ${m.weight}</li>`).join('');
     $('strips').innerHTML = LIST.map(([id, name, text]) => `
       <div class="strip"><div><h3>${name}</h3><p>${text}</p></div>
-        <canvas data-strip="${id}" class="${id}" role="img"></canvas><dl data-facts="${id}"></dl></div>`).join('');
+        <div class="lane"><canvas data-strip="${id}" class="${id}" role="img"></canvas><dl data-facts="${id}"></dl></div>
+        <p class="longest" data-longest="${id}"></p></div>`).join('');
 
     let traffic = 'changing';
     const draw = () => {
@@ -311,15 +312,17 @@
         c.fillRect(0, top, w, h - top);
         runs(r.owners.slice(0, show), (o, a, b) => {
           if (o < 0) return;
-          c.fillStyle = MASTERS[o % 4].fill;
+          c.fillStyle = color(MASTERS[o % 4].key);
           c.fillRect(a * step, top, Math.max(1, (b - a) * step - 1.5), h - top);
         });
         canvas.setAttribute('aria-label', `${name}: who held the bus over ${show} cycles. Shares are listed next.`);
         const never = r.share.map((s, i) => (r.longest[i] >= 19000 ? MASTERS[i].name : '')).filter(Boolean);
         const worst = Math.max(...r.longest);
         document.querySelector(`[data-facts="${id}"]`).innerHTML =
-          MASTERS.map((m, i) => `<div><dt>${m.name}</dt><dd>${r.share[i]}%</dd></div>`).join('') +
-          `<div><dt>Longest wait</dt><dd>${never.length ? `${never.join(', ').replace(/, ([^,]*)$/, ' and $1')} never ride` : `${fmt(worst)} cycles`}</dd></div>`;
+          MASTERS.map((m, i) => `<div><dt>${m.name}</dt><dd>${r.share[i]}%</dd></div>`).join('');
+        document.querySelector(`[data-longest="${id}"]`).innerHTML = never.length
+          ? `<strong>Never</strong> ${never.join(', ').replace(/, ([^,]*)$/, ' and $1')} get no ride`
+          : `<strong>${fmt(worst)}</strong> cycles, longest wait`;
       });
       $('strip-note').textContent = `${traffic === 'rush'
         ? 'Everyone asks all the time. Fixed priority serves only the CPU. The adaptive arbiter sees four masters asking and stays with weighted round robin.'
@@ -339,6 +342,45 @@
   (function () {
     const asking = [true, true, false, false];
     const slider = $('rule-wait');
+    const draw = random(7);
+    const PARTS = [['fp', 20], ['rr', 66], ['wrr', 112], ['lottery', 158]];
+    let picks = {};
+
+    // The CPU rode last and has had one ride of its four, as the text says.
+    const choose = () => {
+      const waiting = MASTERS.map((_, i) => i).filter((i) => asking[i]);
+      const arb = new QuadArbiter({ weights: WEIGHTS });
+      arb.turns = 1;
+      arb.draw = draw;
+      picks = {};
+      PARTS.forEach(([mode]) => { arb.mode = mode; picks[mode] = waiting.length ? arb.choose(waiting) : -1; });
+    };
+
+    const machine = (mode, active, wait) => {
+      const who = picks[mode];
+      const wire = (on) => `fill="none" stroke="var(--${on ? 'ink' : 'rule'})" stroke-width="${on ? 5 : 2.5}" stroke-linejoin="round"`;
+      const wires = (on) => PARTS.filter(([m]) => (m === mode) === on).map(([, y]) =>
+        `<path d="M88 107H106V${y + 18}H124" ${wire(on)}/><path d="M308 ${y + 18}H328V107H346" ${wire(on)}/>`).join('');
+      const name = (m) => (m === 'wrr' ? 'Weighted RR' : MODES[m].name);
+      const label = (x, y, text, more = '') => `<text x="${x}" y="${y}" ${more}>${text}</text>`;
+      $('machine').innerHTML = `<svg viewBox="2 14 516 246" role="img" aria-label="Inside the arbiter. Requests go to all four policies at once. ${who < 0 ? 'Nobody is asking, so nobody gets the bus.' : `The controller recommends ${MODES[mode].name.toLowerCase()}, so the bus goes to ${MASTERS[who].name}.`}">
+        ${wires(false)}${wires(true)}
+        <path d="M46 160V232H124" ${wire(false)}/><path d="M308 232H377V160" ${wire(true)}/><path d="M408 107H436" ${wire(true)}/>
+        <rect x="4" y="54" width="84" height="106" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+        ${label(46, 76, 'Requests', 'text-anchor="middle"')}
+        ${MASTERS.map((m, i) => `<rect x="${18 + (i % 2) * 30}" y="${86 + Math.floor(i / 2) * 32}" width="26" height="26" rx="4" fill="${asking[i] ? m.fill : 'var(--rule)'}"/>`).join('')}
+        ${PARTS.map(([m, y]) => `<rect x="124" y="${y}" width="184" height="37" rx="8" fill="var(--${m === mode ? 'yellow' : 'panel'})" stroke="var(--ink)" stroke-width="2"/>
+          <g fill="var(--${m === mode ? 'navy' : 'ink'})">${label(135, y + 24, name(m))}</g>
+          ${picks[m] < 0 ? '' : `<rect x="250" y="${y + 6}" width="50" height="25" rx="4" fill="${MASTERS[picks[m]].fill}"/><text x="275" y="${y + 24}" text-anchor="middle" fill="#fff">${MASTERS[picks[m]].name}</text>`}`).join('')}
+        <path d="M346 54L408 76V138L346 160Z" fill="var(--panel)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+        ${label(377, 112, 'Selector', 'text-anchor="middle" font-size="15"')}
+        <rect x="124" y="208" width="184" height="50" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+        ${label(135, 229, 'Traffic controller')}${label(135, 248, `${active} asking, waited ${wait}`, 'font-weight="450"')}
+        ${label(388, 226, 'Recommends', 'font-weight="450"')}${label(388, 246, name(mode))}
+        <rect x="436" y="74" width="80" height="66" rx="8" fill="${who < 0 ? 'var(--rule)' : MASTERS[who].fill}" stroke="var(--ink)" stroke-width="2"/>
+        <g fill="${who < 0 ? 'var(--ink)' : '#fff'}" text-anchor="middle">${label(476, 101, 'Bus', 'font-weight="450"')}${label(476, 124, who < 0 ? 'free' : MASTERS[who].name, 'font-size="20"')}</g>
+      </svg>`;
+    };
     $('rule-queue').innerHTML = MASTERS.map((m, i) =>
       `<button type="button" data-ask="${i}"><svg viewBox="-62 -114 124 118" aria-hidden="true">${chip(m, i)}</svg><span></span></button>`).join('');
     const update = () => {
@@ -347,6 +389,7 @@
       const wait = active ? Number(slider.value) : 0;
       $('rule-wait-out').textContent = `${wait} ${wait === 1 ? 'cycle' : 'cycles'}`;
       const mode = recommend(active, wait);
+      machine(mode, active, wait);
       const mood = wait > LIMIT ? 'worried' : wait > 6 ? 'bored' : 'glad';
       $('rule-queue').querySelectorAll('button').forEach((b, i) => {
         b.setAttribute('aria-pressed', String(asking[i]));
@@ -362,9 +405,11 @@
       const b = e.target.closest('button');
       if (!b) return;
       asking[b.dataset.ask] = !asking[b.dataset.ask];
+      choose();
       update();
     });
     slider.addEventListener('input', update);
+    choose();
     update();
   })();
 
@@ -401,26 +446,29 @@
     };
 
     const draw = (over) => {
-      const narrow = window.innerWidth < 700;
-      const per = narrow ? 8 : RIDES;
+      const per = window.innerWidth < 700 ? 8 : 12;
       const size = 42;
       const cells = Array.from({ length: RIDES }, (_, k) => {
         const x = (k % per) * (size + 4);
         const y = Math.floor(k / per) * (size + 4);
         const m = MASTERS[log[k]];
-        return `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="5" fill="${m ? m.fill : '#fff'}" opacity="${m ? 1 : 0.5}"/>` +
+        return `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="5" fill="${m ? m.fill : 'var(--cell)'}"/>` +
           (m ? `<text x="${x + size / 2}" y="${y + 27}" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">${m.name}</text>` : '');
       }).join('');
       board.innerHTML = `<svg viewBox="0 0 ${per * (size + 4) - 4} ${(RIDES / per) * (size + 4) - 4}" role="img" aria-label="${log.length} of ${RIDES} rides given.">${cells}</svg>`;
 
       const waiting = arb.waiting();
       $('game-riders').hidden = over;
+      $('game-score').hidden = !over;
       if (over) {
         const mine = { longest, fair: jain(arb.grants) };
         const rule = automatic('adaptive');
         const fp = automatic('fp');
         const lead = mine.longest < rule.longest ? 'You beat the controller.' : mine.longest === rule.longest ? 'A tie with the controller.' : 'The controller wins this one.';
-        $('game-verdict').textContent = `${lead} Your longest wait was ${mine.longest} cycles, against ${rule.longest} for the controller and ${fp.longest} for fixed priority. Your fairness index is ${mine.fair.toFixed(3)}, the controller’s ${rule.fair.toFixed(3)}.`;
+        $('game-verdict').textContent = `${lead} Your fairness index is ${mine.fair.toFixed(3)}, the controller’s ${rule.fair.toFixed(3)}. Longest waits, in cycles:`;
+        const scores = [['You', mine.longest], ['Controller', rule.longest], ['Fixed priority', fp.longest]];
+        const most = Math.max(...scores.map((x) => x[1]));
+        $('game-score').innerHTML = scores.map(([name, w]) => `<div><dt>${name}</dt><dd class="bar" style="--part:${(w / most).toFixed(3)}">${w}</dd></div>`).join('');
       } else {
         $('game-verdict').textContent = log.length
           ? `${RIDES - log.length} ${RIDES - log.length === 1 ? 'ride' : 'rides'} left. Longest wait so far: ${longest} cycles. Who goes next?`
@@ -458,8 +506,8 @@
   $('fpga').innerHTML = `<svg viewBox="0 0 276 276" role="img" aria-label="A ten by ten grid standing for the whole FPGA. Nine cells are filled.">${Array.from({ length: 100 }, (_, k) => {
     const x = k % 10;
     const y = Math.floor(k / 10);
-    return `<rect x="${x * 28}" y="${y * 28}" width="24" height="24" rx="3" fill="${x < 3 && y > 6 ? YELLOW : RULE}"/>`;
-  }).join('')}</svg><p class="note">Each square is 1% of the slices.</p>`;
+    return `<rect x="${x * 28}" y="${y * 28}" width="24" height="24" rx="3" fill="var(--${x < 3 && y > 6 ? 'yellow' : 'rule'})"/>`;
+  }).join('')}</svg>`;
 
   /* ------------------------------------------------------------- The route */
   (function () {
@@ -490,6 +538,19 @@
 
   /* ---------------------------------------------------------- The terminus */
   $('terminus').innerHTML = `<svg viewBox="0 0 560 130" role="img" aria-label="CPU, DSP, DMA and I/O, all asleep.">${MASTERS.map((m, i) => `<g transform="translate(${66 + i * 140} 122)">${chip(m, i, 'asleep')}</g>`).join('')}</svg>`;
+
+  /* ------------------------------------------------------------- The theme */
+  (function () {
+    const root = document.documentElement;
+    const box = $('theme');
+    box.checked = root.dataset.theme === 'dark';
+    box.addEventListener('change', () => {
+      root.dataset.theme = box.checked ? 'dark' : 'light';
+      try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* Private browsing: the choice lasts for this visit. */ }
+      hero.redraw();
+      drawStrips();
+    });
+  })();
 
   drawStrips();
   window.addEventListener('resize', drawStrips);

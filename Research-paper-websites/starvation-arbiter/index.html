@@ -13,6 +13,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&family=Anek+Tamil:wght@700&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Same setting as the rest of the site. Runs early so the page never flashes the wrong theme.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,6 +30,7 @@
     <div class="wrap">
       <a class="home" href="../../index.html">Avinash Sastry</a>
       <a href="#paper">Read the paper</a>
+      <label class="theme"><span>Dark mode</span><input type="checkbox" role="switch" id="theme"></label>
     </div>
   </header>
 
@@ -53,8 +63,8 @@
               <button type="button" data-traffic="changing" aria-pressed="true">Changing traffic</button>
               <button type="button" data-traffic="rush" aria-pressed="false">Rush hour</button>
             </div>
+            <p class="readout" id="hero-readout"></p>
           </div>
-          <p class="readout" id="hero-readout"></p>
           <canvas id="hero-trace" class="trace" role="img" aria-label="Timeline of the last cycles. The top row shows the mode. Each other row is one master: blocks show when it holds the bus, lines show when it is waiting."></canvas>
           <p class="key">Block: on the bus. Thin line: waiting. Thick line: waiting longer than the starvation limit. This is a simplified model of the paper’s switching rule, not the Verilog. The traffic, weights and thresholds were chosen for this page.</p>
         </div>
@@ -69,7 +79,6 @@
           <li><a href="#rule">The rule</a></li>
           <li><a href="#game">Your turn</a></li>
           <li><a href="#results">Results</a></li>
-          <li><a href="#limits">Limits</a></li>
           <li><a href="#paper">Paper</a></li>
         </ol>
         <span class="line" aria-hidden="true"><i></i></span>
@@ -83,11 +92,13 @@
           <p>Each classic policy is good at one thing and pays for it somewhere else. Below, the same four parts of the chip, called masters, ask for the bus in the same traffic. Only the policy differs.</p>
           <p>The last row is the adaptive arbiter. It holds all four policies and picks one as it goes.</p>
         </div>
-        <div class="choices" role="group" aria-label="Traffic" id="strip-traffic">
-          <button type="button" data-traffic="changing" aria-pressed="true">Changing traffic</button>
-          <button type="button" data-traffic="rush" aria-pressed="false">Rush hour</button>
+        <div class="strip-bar">
+          <div class="choices" role="group" aria-label="Traffic" id="strip-traffic">
+            <button type="button" data-traffic="changing" aria-pressed="true">Changing traffic</button>
+            <button type="button" data-traffic="rush" aria-pressed="false">Rush hour</button>
+          </div>
+          <ul class="masters" id="master-key" aria-label="Colors"></ul>
         </div>
-        <ul class="masters" id="master-key" aria-label="Colors"></ul>
         <div class="strips" id="strips"></div>
         <p class="note" id="strip-note" role="status"></p>
       </div>
@@ -97,8 +108,8 @@
       <div class="wrap">
         <div class="intro">
           <h2>Three questions, asked every&nbsp;cycle</h2>
-          <p>The traffic controller counts how many masters are asking and how long each has waited. From those two numbers it recommends a mode, and a selector passes that mode’s choice to the bus. The mode can also be set by hand.</p>
-          <p>Change the queue and see which rule applies.</p>
+          <p>All four policies work in parallel, and each one names the master it would serve. A traffic controller counts how many are asking and how long each has waited, then recommends one policy. It asks the questions below in order, and the first yes decides. The selector passes that policy’s choice to the bus.</p>
+          <p>Change the queue and follow the choice through the arbiter. The CPU has just had one ride.</p>
         </div>
         <div class="rule-bench">
           <div class="queue">
@@ -106,11 +117,12 @@
             <label>Longest wait <output id="rule-wait-out">6 cycles</output><input type="range" id="rule-wait" min="0" max="30" value="6"></label>
             <p class="note">This page calls four masters “many” and 12 cycles “too long”. The paper leaves both thresholds as design parameters.</p>
           </div>
+          <div class="machine" id="machine"></div>
           <ol class="rules" id="rules">
             <li data-rule="fp"><h3>Is nobody asking?</h3><p>Fixed priority. It is pure combinational logic, ready to answer the first request at once.</p></li>
             <li data-rule="wrr"><h3>Are many asking at once?</h3><p>Weighted round robin. Everyone gets a turn, and heavier masters get longer ones.</p></li>
             <li data-rule="lottery"><h3>Has someone waited too long?</h3><p>Lottery. A weighted draw gives every waiting master a chance, whatever its priority.</p></li>
-            <li data-rule="rr"><h3>None of these?</h3><p>Round robin. Everyone in turn.</p></li>
+            <li data-rule="rr"><h3>None of these?</h3><p>Round robin. Everyone gets one ride in turn, so nobody is left out.</p></li>
           </ol>
         </div>
       </div>
@@ -122,13 +134,16 @@
           <div class="game-head">
             <h2>Run the stop yourself</h2>
             <p>You are the arbiter for 24 rides. Each time the bus is free, choose who goes next. Keep the longest wait short, then see how the controller did with the same traffic. All four masters count the same here.</p>
+            <div class="transport">
+              <button type="button" id="game-again">Start again</button>
+              <button type="button" id="game-new">New traffic</button>
+            </div>
           </div>
-          <div class="game-board" id="game-board"></div>
-          <p class="verdict" id="game-verdict" role="status"></p>
-          <div class="riders" role="group" aria-label="Next rider" id="game-riders"></div>
-          <div class="transport">
-            <button type="button" id="game-again">Start again</button>
-            <button type="button" id="game-new">New traffic</button>
+          <div class="game-play">
+            <div class="game-board" id="game-board"></div>
+            <p class="verdict" id="game-verdict" role="status"></p>
+            <div class="riders" role="group" aria-label="Next rider" id="game-riders"></div>
+            <dl class="score" id="game-score" hidden></dl>
           </div>
         </div>
       </div>
@@ -138,72 +153,80 @@
       <div class="wrap">
         <div class="intro">
           <h2>What the paper measured</h2>
-          <p>The arbiter was written in Verilog and simulated with four masters under heavy traffic. All four received close to the same number of grants, with average latencies between 120 and 142&nbsp;ns.</p>
+          <p>The arbiter was written in Verilog and simulated with four masters under heavy traffic. Each master received between 58 and 61 of the 238 grants. The paper reports a Jain’s fairness index of 0.984, where 1 is a perfectly equal share and 0.25 means one master took everything.</p>
         </div>
 
-        <div class="plate">
-          <p class="answer"><strong>58 to 61</strong> grants for each of the four masters</p>
-          <p>The paper reports a Jain’s fairness index of 0.984. The index is 1 when everyone gets exactly the same share, and 0.25 when one of four masters takes everything.</p>
-        </div>
-
-        <div class="scroll">
-          <table>
-            <caption>Four masters under heavy load, in simulation</caption>
-            <thead><tr><th scope="col">Master</th><th scope="col">Grants</th><th scope="col">Average latency, ns</th><th scope="col">Maximum jitter, ns</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">0</th><td>58</td><td>120</td><td>450</td></tr>
-              <tr><th scope="row">1</th><td>61</td><td>135</td><td>480</td></tr>
-              <tr><th scope="row">2</th><td>60</td><td>142</td><td>520</td></tr>
-              <tr><th scope="row">3</th><td>59</td><td>128</td><td>470</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="split">
-          <h3>It fits in a corner of a small&nbsp;FPGA</h3>
+        <div class="measured">
+          <div class="scroll">
+            <table class="bars">
+              <caption>Four masters under heavy load, in simulation</caption>
+              <thead><tr><th scope="col">Master</th><th scope="col">Grants</th><th scope="col">Average latency, ns</th><th scope="col">Maximum jitter, ns</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">0</th><td><span class="bar" style="--part:0.951">58</span></td><td><span class="bar" style="--part:0.845">120</span></td><td><span class="bar" style="--part:0.865">450</span></td></tr>
+                <tr><th scope="row">1</th><td><span class="bar" style="--part:1.000">61</span></td><td><span class="bar" style="--part:0.951">135</span></td><td><span class="bar" style="--part:0.923">480</span></td></tr>
+                <tr><th scope="row">2</th><td><span class="bar" style="--part:0.984">60</span></td><td><span class="bar" style="--part:1.000">142</span></td><td><span class="bar" style="--part:1.000">520</span></td></tr>
+                <tr><th scope="row">3</th><td><span class="bar" style="--part:0.967">59</span></td><td><span class="bar" style="--part:0.901">128</span></td><td><span class="bar" style="--part:0.904">470</span></td></tr>
+              </tbody>
+            </table>
+          </div>
           <div class="fpga">
+            <h3>It fits in a corner of a small&nbsp;FPGA</h3>
             <div id="fpga"></div>
             <div>
-              <p>Synthesized for a Xilinx Spartan-3, the arbiter takes 343 slices, or 9% of the device, and runs at up to 54.457&nbsp;MHz. The rest is free for the system around it.</p>
-              <div class="scroll">
-                <table>
-                  <thead><tr><th scope="col">Resource</th><th scope="col">Used</th><th scope="col">Of the device</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">Slices</th><td>343</td><td>9%</td></tr>
-                    <tr><th scope="row">Flip-flops</th><td>197</td><td>2%</td></tr>
-                    <tr><th scope="row">4-input LUTs</th><td>583</td><td>8%</td></tr>
-                  </tbody>
-                </table>
-              </div>
+              <p>On a Xilinx Spartan-3 it runs at up to 54.457&nbsp;MHz. Each square is 1% of the device’s slices.</p>
+              <dl class="facts">
+                <div><dt>Slices</dt><dd>343 (9%)</dd></div>
+                <div><dt>4-input LUTs</dt><dd>583 (8%)</dd></div>
+                <div><dt>Flip-flops</dt><dd>197 (2%)</dd></div>
+              </dl>
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="section" id="limits" data-stop>
-      <div class="wrap">
-        <div class="intro">
-          <h2>What it costs, and what is still&nbsp;open</h2>
-          <p>Switching modes is a trade. The lottery helps a master that has waited too long, but a random draw makes latency less predictable. That is where the 520&nbsp;ns of jitter comes from.</p>
+        <p id="compare-title">How the paper rates it against single-policy arbiters from earlier work</p>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="compare-title">
+          <table class="compare" aria-labelledby="compare-title">
+            <thead><tr><td></td><th scope="col">Fixed priority</th><th scope="col">Round robin</th><th scope="col">Weighted round robin</th><th scope="col">Lottery</th><th scope="col">Quad-mode adaptive</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Arbitration</th><td>Static</td><td>Static</td><td>Static</td><td>Random</td><td>Dynamic</td></tr>
+              <tr><th scope="row">Latency</th><td>Low</td><td>Medium</td><td>Medium</td><td>High</td><td>Low</td></tr>
+              <tr><th scope="row">Throughput</th><td>Low</td><td>High</td><td>High</td><td>Medium</td><td>High</td></tr>
+              <tr><th scope="row">Fairness</th><td>Poor</td><td>High</td><td>High</td><td>Probabilistic</td><td>High</td></tr>
+              <tr><th scope="row">Starvation-free</th><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Quality of service</th><td>None</td><td>None</td><td>High</td><td>High</td><td>High</td></tr>
+              <tr><th scope="row">Aware of traffic</th><td>No</td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr>
+            </tbody>
+          </table>
         </div>
-        <ul class="limits">
-          <li>The results are for four masters. For more than 16, the paper recommends arranging arbiters in a tree, which has not been built yet.</li>
-          <li>The speed and size come from FPGA synthesis. There is no chip.</li>
-          <li>Resting in fixed priority should save power when the bus is idle, but power has not been measured.</li>
-          <li>Measuring power for a custom chip and scaling to clusters of 16 or more masters are the next steps.</li>
-        </ul>
       </div>
     </section>
 
-    <section class="section paper-section" id="paper" data-stop>
-      <div class="wrap split">
-        <h2>The paper</h2>
-        <div>
+    <section class="section tint" id="paper" data-stop>
+      <div class="wrap closing">
+        <div class="cite">
+          <h2>The paper</h2>
           <h3>Quad-Mode Adaptive Bus Arbiter with Traffic-Aware Starvation Mitigation for VLSI Systems</h3>
           <p>A. Sastry, M. S. Vali, V. V. H. Voleti, A. M. Jossy. VEDAS 2026.</p>
-          <p><a href="https://www.researchgate.net/publication/416114220_Quad-Mode_Adaptive_Bus_Arbiter_with_Traffic-Aware_Starvation_Mitigation_for_VLSI_Systems">Read it on ResearchGate</a></p>
+          <p><a class="button" href="https://www.researchgate.net/publication/416114220_Quad-Mode_Adaptive_Bus_Arbiter_with_Traffic-Aware_Starvation_Mitigation_for_VLSI_Systems">Read it on ResearchGate</a></p>
           <p>The project began as VLSI lab coursework in the Department of Electronics and Communication Engineering at SRM Institute of Science and Technology, near Chennai. Questions are welcome <a href="../../index.html#contact">through the contact page</a>.</p>
+        </div>
+        <div id="limits">
+          <h3>What is still open</h3>
+          <ul>
+            <li><strong>Jitter.</strong> The lottery helps a master that has waited too long, but a random draw makes latency less predictable. The paper puts the 520&nbsp;ns peak down to it.</li>
+            <li><strong>Scale.</strong> The results are for four masters. Beyond 16, the paper recommends arranging arbiters in a tree, which has not been built yet.</li>
+            <li><strong>Power.</strong> Resting in fixed priority should save power when the bus is idle, but this has not been measured.</li>
+            <li><strong>Silicon.</strong> Speed and size come from FPGA synthesis. Power analysis for a custom chip is next.</li>
+          </ul>
+        </div>
+        <div id="builds-on">
+          <h3>What it builds on</h3>
+          <ul>
+            <li><strong>Lottery.</strong> Lahiri, Raghunathan and Lakshminarayana, “The LOTTERYBUS On-Chip Communication Architecture”, 2006.</li>
+            <li><strong>Lottery with history.</strong> Zhang, on a statistic-based lottery arbiter, ASP-DAC 2005.</li>
+            <li><strong>Weighted round robin.</strong> Jafari, Jantsch and Lu, on choosing weights for worst-case delay, 2016.</li>
+            <li><strong>Round robin.</strong> Shin, Mooney and Riley, “Round-robin Arbiter Design and Generation”, 2002.</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -211,9 +234,11 @@
 
   <footer class="end">
     <div class="wrap">
+      <div>
+        <p>Last stop. Everyone got a ride.</p>
+        <p><a href="../../research.html">All of Avinash Sastry’s research</a></p>
+      </div>
       <div id="terminus"></div>
-      <p>Last stop. Everyone got a ride.</p>
-      <p><a href="../../research.html">All of Avinash Sastry’s research</a></p>
     </div>
   </footer>
 
