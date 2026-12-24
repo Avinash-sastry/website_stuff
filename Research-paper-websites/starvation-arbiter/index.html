@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quad-Mode Adaptive Bus Arbiter</title>
+  <meta name="description" content="An on-chip bus arbiter that watches traffic and switches between four ways of sharing, so low-priority masters still get served. Published at VEDAS 2026.">
+  <meta property="og:title" content="When the queue grows, the bus changes its rules.">
+  <meta property="og:description" content="An on-chip bus arbiter that watches traffic and switches between four ways of sharing. Published at VEDAS 2026.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&family=Anek+Tamil:wght@700&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="home" href="../../index.html">Avinash Sastry</a>
+      <a href="#paper">Read the paper</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="stop" data-stop>
+      <div class="wrap hero-text">
+        <h1>When the queue grows, the bus changes its&nbsp;rules.</h1>
+        <p>Four parts of a chip share one bus, and an arbiter decides who rides next. Always favor the urgent one and the others can starve. This arbiter watches the queue and switches between four ways of sharing as the traffic changes.</p>
+      </div>
+
+      <div class="scene" id="scene"></div>
+
+      <div class="desk">
+        <div class="wrap">
+          <div class="controls">
+            <div class="choices" role="group" aria-label="Who sets the mode" id="hero-policy">
+              <button type="button" data-policy="adaptive" aria-pressed="true">Adaptive</button>
+              <button type="button" data-policy="fp" aria-pressed="false">Fixed priority</button>
+              <button type="button" data-policy="rr" aria-pressed="false">Round robin</button>
+              <button type="button" data-policy="wrr" aria-pressed="false">Weighted round robin</button>
+              <button type="button" data-policy="lottery" aria-pressed="false">Lottery</button>
+            </div>
+            <div class="transport">
+              <button type="button" id="hero-play">Pause</button>
+              <button type="button" id="hero-step">One cycle</button>
+              <button type="button" id="hero-skip">Skip 200</button>
+            </div>
+            <div class="choices" role="group" aria-label="Traffic" id="hero-traffic">
+              <button type="button" data-traffic="quiet" aria-pressed="false">Quiet</button>
+              <button type="button" data-traffic="changing" aria-pressed="true">Changing traffic</button>
+              <button type="button" data-traffic="rush" aria-pressed="false">Rush hour</button>
+            </div>
+          </div>
+          <p class="readout" id="hero-readout"></p>
+          <canvas id="hero-trace" class="trace" role="img" aria-label="Timeline of the last cycles. The top row shows the mode. Each other row is one master: blocks show when it holds the bus, lines show when it is waiting."></canvas>
+          <p class="key">Block: on the bus. Thin line: waiting. Thick line: waiting longer than the starvation limit. This is a simplified model of the paper’s switching rule, not the Verilog. The traffic, weights and thresholds were chosen for this page.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="route" aria-label="Sections">
+      <div class="wrap">
+        <ol>
+          <li><a href="#stop">The stop</a></li>
+          <li><a href="#policies">Policies</a></li>
+          <li><a href="#rule">The rule</a></li>
+          <li><a href="#game">Your turn</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#limits">Limits</a></li>
+          <li><a href="#paper">Paper</a></li>
+        </ol>
+        <span class="line" aria-hidden="true"><i></i></span>
+      </div>
+    </nav>
+
+    <section class="section" id="policies" data-stop>
+      <div class="wrap">
+        <div class="intro">
+          <h2>Four ways to share a&nbsp;bus</h2>
+          <p>Each classic policy is good at one thing and pays for it somewhere else. Below, the same four parts of the chip, called masters, ask for the bus in the same traffic. Only the policy differs.</p>
+          <p>The last row is the adaptive arbiter. It holds all four policies and picks one as it goes.</p>
+        </div>
+        <div class="choices" role="group" aria-label="Traffic" id="strip-traffic">
+          <button type="button" data-traffic="changing" aria-pressed="true">Changing traffic</button>
+          <button type="button" data-traffic="rush" aria-pressed="false">Rush hour</button>
+        </div>
+        <ul class="masters" id="master-key" aria-label="Colors"></ul>
+        <div class="strips" id="strips"></div>
+        <p class="note" id="strip-note" role="status"></p>
+      </div>
+    </section>
+
+    <section class="section tint" id="rule" data-stop>
+      <div class="wrap">
+        <div class="intro">
+          <h2>Three questions, asked every&nbsp;cycle</h2>
+          <p>The traffic controller counts how many masters are asking and how long each has waited. From those two numbers it recommends a mode, and a selector passes that mode’s choice to the bus. The mode can also be set by hand.</p>
+          <p>Change the queue and see which rule applies.</p>
+        </div>
+        <div class="rule-bench">
+          <div class="queue">
+            <div class="riders" role="group" aria-label="Who is asking for the bus" id="rule-queue"></div>
+            <label>Longest wait <output id="rule-wait-out">6 cycles</output><input type="range" id="rule-wait" min="0" max="30" value="6"></label>
+            <p class="note">This page calls four masters “many” and 12 cycles “too long”. The paper leaves both thresholds as design parameters.</p>
+          </div>
+          <ol class="rules" id="rules">
+            <li data-rule="fp"><h3>Is nobody asking?</h3><p>Fixed priority. It is pure combinational logic, ready to answer the first request at once.</p></li>
+            <li data-rule="wrr"><h3>Are many asking at once?</h3><p>Weighted round robin. Everyone gets a turn, and heavier masters get longer ones.</p></li>
+            <li data-rule="lottery"><h3>Has someone waited too long?</h3><p>Lottery. A weighted draw gives every waiting master a chance, whatever its priority.</p></li>
+            <li data-rule="rr"><h3>None of these?</h3><p>Round robin. Everyone in turn.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tint" id="game" data-stop>
+      <div class="wrap">
+        <div class="game">
+          <div class="game-head">
+            <h2>Run the stop yourself</h2>
+            <p>You are the arbiter for 24 rides. Each time the bus is free, choose who goes next. Keep the longest wait short, then see how the controller did with the same traffic. All four masters count the same here.</p>
+          </div>
+          <div class="game-board" id="game-board"></div>
+          <p class="verdict" id="game-verdict" role="status"></p>
+          <div class="riders" role="group" aria-label="Next rider" id="game-riders"></div>
+          <div class="transport">
+            <button type="button" id="game-again">Start again</button>
+            <button type="button" id="game-new">New traffic</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="results" data-stop>
+      <div class="wrap">
+        <div class="intro">
+          <h2>What the paper measured</h2>
+          <p>The arbiter was written in Verilog and simulated with four masters under heavy traffic. All four received close to the same number of grants, with average latencies between 120 and 142&nbsp;ns.</p>
+        </div>
+
+        <div class="plate">
+          <p class="answer"><strong>58 to 61</strong> grants for each of the four masters</p>
+          <p>The paper reports a Jain’s fairness index of 0.984. The index is 1 when everyone gets exactly the same share, and 0.25 when one of four masters takes everything.</p>
+        </div>
+
+        <div class="scroll">
+          <table>
+            <caption>Four masters under heavy load, in simulation</caption>
+            <thead><tr><th scope="col">Master</th><th scope="col">Grants</th><th scope="col">Average latency, ns</th><th scope="col">Maximum jitter, ns</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">0</th><td>58</td><td>120</td><td>450</td></tr>
+              <tr><th scope="row">1</th><td>61</td><td>135</td><td>480</td></tr>
+              <tr><th scope="row">2</th><td>60</td><td>142</td><td>520</td></tr>
+              <tr><th scope="row">3</th><td>59</td><td>128</td><td>470</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="split">
+          <h3>It fits in a corner of a small&nbsp;FPGA</h3>
+          <div class="fpga">
+            <div id="fpga"></div>
+            <div>
+              <p>Synthesized for a Xilinx Spartan-3, the arbiter takes 343 slices, or 9% of the device, and runs at up to 54.457&nbsp;MHz. The rest is free for the system around it.</p>
+              <div class="scroll">
+                <table>
+                  <thead><tr><th scope="col">Resource</th><th scope="col">Used</th><th scope="col">Of the device</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Slices</th><td>343</td><td>9%</td></tr>
+                    <tr><th scope="row">Flip-flops</th><td>197</td><td>2%</td></tr>
+                    <tr><th scope="row">4-input LUTs</th><td>583</td><td>8%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="limits" data-stop>
+      <div class="wrap">
+        <div class="intro">
+          <h2>What it costs, and what is still&nbsp;open</h2>
+          <p>Switching modes is a trade. The lottery helps a master that has waited too long, but a random draw makes latency less predictable. That is where the 520&nbsp;ns of jitter comes from.</p>
+        </div>
+        <ul class="limits">
+          <li>The results are for four masters. For more than 16, the paper recommends arranging arbiters in a tree, which has not been built yet.</li>
+          <li>The speed and size come from FPGA synthesis. There is no chip.</li>
+          <li>Resting in fixed priority should save power when the bus is idle, but power has not been measured.</li>
+          <li>Measuring power for a custom chip and scaling to clusters of 16 or more masters are the next steps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section paper-section" id="paper" data-stop>
+      <div class="wrap split">
+        <h2>The paper</h2>
+        <div>
+          <h3>Quad-Mode Adaptive Bus Arbiter with Traffic-Aware Starvation Mitigation for VLSI Systems</h3>
+          <p>A. Sastry, M. S. Vali, V. V. H. Voleti, A. M. Jossy. VEDAS 2026.</p>
+          <p><a href="https://www.researchgate.net/publication/416114220_Quad-Mode_Adaptive_Bus_Arbiter_with_Traffic-Aware_Starvation_Mitigation_for_VLSI_Systems">Read it on ResearchGate</a></p>
+          <p>The project began as VLSI lab coursework in the Department of Electronics and Communication Engineering at SRM Institute of Science and Technology, near Chennai. Questions are welcome <a href="../../index.html#contact">through the contact page</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="end">
+    <div class="wrap">
+      <div id="terminus"></div>
+      <p>Last stop. Everyone got a ride.</p>
+      <p><a href="../../research.html">All of Avinash Sastry’s research</a></p>
+    </div>
+  </footer>
+
+  <script src="quad.js"></script>
+  <script src="page.js"></script>
+</body>
+</html>
